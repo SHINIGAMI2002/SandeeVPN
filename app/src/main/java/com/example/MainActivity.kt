@@ -55,14 +55,13 @@ import com.example.ui.screens.KillSwitchScreen
 import com.example.ui.screens.QrScanImportScreen
 import com.example.ui.screens.ServersScreen
 import com.example.ui.screens.SettingsScreen
-import com.example.ui.theme.CardBorder
-import com.example.ui.theme.DarkBackground
-import com.example.ui.theme.DarkSurface
-import com.example.ui.theme.ElectricPurple
-import com.example.ui.theme.NeonCyan
-import com.example.ui.theme.TextMuted
-import com.example.ui.theme.TextPrimary
+import com.example.ui.theme.PaperSurface
 import com.example.ui.theme.V2RayVpnTheme
+
+import android.os.Build
+import com.google.accompanist.permissions.ExperimentalPermissionsApi
+import com.google.accompanist.permissions.isGranted
+import com.google.accompanist.permissions.rememberPermissionState
 
 sealed class Screen(val route: String, val title: String, val icon: ImageVector) {
     object Dashboard : Screen("dashboard", "Dashboard", Icons.Default.Shield)
@@ -89,10 +88,20 @@ class MainActivity : ComponentActivity() {
     }
 }
 
+@OptIn(ExperimentalPermissionsApi::class)
 @Composable
 fun V2RayVpnApp(viewModel: MainViewModel) {
     val context = LocalContext.current
     val navController = rememberNavController()
+
+    if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+        val notificationPermissionState = rememberPermissionState(android.Manifest.permission.POST_NOTIFICATIONS)
+        LaunchedEffect(Unit) {
+            if (!notificationPermissionState.status.isGranted) {
+                notificationPermissionState.launchPermissionRequest()
+            }
+        }
+    }
 
     var showManualAddDialog by remember { mutableStateOf(false) }
     var serverToEdit by remember { mutableStateOf<V2RayServer?>(null) }
@@ -110,8 +119,6 @@ fun V2RayVpnApp(viewModel: MainViewModel) {
         Screen.Dashboard,
         Screen.Servers,
         Screen.ScanImport,
-        Screen.Guides,
-        Screen.KillSwitch,
         Screen.Settings
     )
 
@@ -165,7 +172,7 @@ fun V2RayVpnApp(viewModel: MainViewModel) {
                 }
             }
         },
-        containerColor = DarkBackground,
+        containerColor = PaperSurface,
         modifier = Modifier.fillMaxSize()
     ) { innerPadding ->
         NavHost(

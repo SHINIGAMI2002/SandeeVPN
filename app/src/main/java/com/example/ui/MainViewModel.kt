@@ -21,6 +21,9 @@ import kotlinx.coroutines.flow.asSharedFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.stateIn
+import kotlinx.coroutines.async
+import kotlinx.coroutines.awaitAll
+import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.launch
 
 enum class ServerSortOption(val label: String) {
@@ -153,7 +156,8 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
     fun selectServer(server: V2RayServer) {
         _selectedServer.value = server
         if (connectionState.value == V2RayConnectionState.CONNECTED) {
-            // Reconnect to newly selected server
+            // Disconnect first then reconnect to newly selected server
+            serviceManager.disconnect()
             serviceManager.connect(server)
             showToast("Switching server to ${server.name}")
         }
@@ -184,18 +188,26 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
         }
     }
 
-    fun testPingAll() {
+    private suspend fun testPingAllInternal() {
         if (_isPinging.value) return
+        _isPinging.value = true
+        val list = allServers.value
+        coroutineScope {
+            list.map { server ->
+                async(Dispatchers.IO) {
+                    val ms = serviceManager.pingServerReal(server.server, server.port)
+                    val (load, success, health) = calculateHealthMetrics(ms)
+                    repository.updateMetrics(server.id, ms, load, success, health)
+                }
+            }.awaitAll()
+        }
+        _isPinging.value = false
+    }
+
+    fun testPingAll() {
         viewModelScope.launch(Dispatchers.IO) {
-            _isPinging.value = true
             showToast("Testing latency & health metrics for all servers...")
-            val list = allServers.value
-            for (server in list) {
-                val ms = serviceManager.pingServerReal(server.server, server.port)
-                val (load, success, health) = calculateHealthMetrics(ms)
-                repository.updateMetrics(server.id, ms, load, success, health)
-            }
-            _isPinging.value = false
+            testPingAllInternal()
             showToast("Server health check completed!")
         }
     }
@@ -211,12 +223,14 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
 
     fun autoSelectBestServer() {
         viewModelScope.launch(Dispatchers.IO) {
-            testPingAll()
+            showToast("Testing servers to select best node...")
+            testPingAllInternal()
             val best = repository.getBestServer()
             if (best != null) {
                 _selectedServer.value = best
-                showToast("Auto-selected best server: ${best.name} (${best.pingMs}ms)")
+                showToast("Auto-selected best server: ${best.name} (${if (best.pingMs > 0) "${best.pingMs}ms" else "Offline"})")
                 if (connectionState.value == V2RayConnectionState.CONNECTED) {
+                    serviceManager.disconnect()
                     serviceManager.connect(best)
                 }
             } else {

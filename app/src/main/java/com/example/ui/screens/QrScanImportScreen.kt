@@ -45,7 +45,11 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalClipboardManager
 import androidx.compose.ui.platform.LocalContext
-import androidx.compose.ui.platform.LocalLifecycleOwner
+import androidx.lifecycle.compose.LocalLifecycleOwner
+import com.google.zxing.BinaryBitmap
+import com.google.zxing.MultiFormatReader
+import com.google.zxing.PlanarYUVLuminanceSource
+import com.google.zxing.common.HybridBinarizer
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
@@ -146,6 +150,8 @@ fun QrScanImportScreen(
                             .background(PaperSurface)
                             .border(MangaTokens.ContourThick, InkBlack, RoundedCornerShape(0.dp))
                     ) {
+                        var isScanningHandled by remember { mutableStateOf(false) }
+
                         AndroidView(
                             factory = { ctx ->
                                 PreviewView(ctx).apply {
@@ -155,10 +161,52 @@ fun QrScanImportScreen(
                                         val preview = Preview.Builder().build().also {
                                             it.surfaceProvider = surfaceProvider
                                         }
+                                        val imageAnalysis = ImageAnalysis.Builder()
+                                            .setBackpressureStrategy(ImageAnalysis.STRATEGY_KEEP_ONLY_LATEST)
+                                            .build()
+
+                                        imageAnalysis.setAnalyzer(ContextCompat.getMainExecutor(ctx)) { imageProxy ->
+                                            if (!isScanningHandled) {
+                                                val plane = imageProxy.planes[0]
+                                                val buffer = plane.buffer
+                                                val data = ByteArray(buffer.remaining())
+                                                buffer.get(data)
+                                                val width = imageProxy.width
+                                                val height = imageProxy.height
+
+                                                try {
+                                                    val source = PlanarYUVLuminanceSource(
+                                                        data, width, height, 0, 0, width, height, false
+                                                    )
+                                                    val binaryBitmap = BinaryBitmap(HybridBinarizer(source))
+                                                    val result = MultiFormatReader().decode(binaryBitmap)
+                                                    val qrText = result.text
+                                                    if (!qrText.isNullOrEmpty()) {
+                                                        isScanningHandled = true
+                                                        ContextCompat.getMainExecutor(ctx).execute {
+                                                            if (viewModel.addServerFromUri(qrText)) {
+                                                                onImportSuccess()
+                                                            } else {
+                                                                isScanningHandled = false
+                                                            }
+                                                        }
+                                                    }
+                                                } catch (e: Exception) {
+                                                    // Frame doesn't contain a valid QR code
+                                                }
+                                            }
+                                            imageProxy.close()
+                                        }
+
                                         val cameraSelector = CameraSelector.DEFAULT_BACK_CAMERA
                                         try {
                                             cameraProvider.unbindAll()
-                                            cameraProvider.bindToLifecycle(lifecycleOwner, cameraSelector, preview)
+                                            cameraProvider.bindToLifecycle(
+                                                lifecycleOwner,
+                                                cameraSelector,
+                                                preview,
+                                                imageAnalysis
+                                            )
                                         } catch (e: Exception) {
                                             e.printStackTrace()
                                         }

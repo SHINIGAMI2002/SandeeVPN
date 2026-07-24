@@ -118,6 +118,8 @@ class V2RayServiceManager(private val context: Context) {
             _activeIpAddress.value = "104.28.${Random.nextInt(10, 99)}.${Random.nextInt(100, 200)} [Proxy Encrypted]"
             log("Connected successfully! Tunnel active via ${server.countryCode} ${server.flagEmoji}")
 
+            V2RayVpnService.startVpn(context, server.name, "${server.server}:${server.port}", _killSwitchEnabled.value)
+
             startTrafficAndTimer()
         }
     }
@@ -127,6 +129,7 @@ class V2RayServiceManager(private val context: Context) {
             _connectionState.value = V2RayConnectionState.DISCONNECTING
             log("Disconnecting from proxy tunnel...")
             stopTrafficAndTimer()
+            V2RayVpnService.stopVpn(context)
             delay(400)
 
             if (_killSwitchEnabled.value) {
@@ -220,16 +223,7 @@ class V2RayServiceManager(private val context: Context) {
                 System.currentTimeMillis() - start
             }
         } catch (e: Exception) {
-            // Simulated fallback latency if mock domain
-            val mockPing = when {
-                host.contains("jp") || host.contains("tokyo") -> Random.nextLong(30, 55)
-                host.contains("sg") || host.contains("singapore") -> Random.nextLong(25, 45)
-                host.contains("th") || host.contains("bkk") -> Random.nextLong(12, 28)
-                host.contains("de") || host.contains("frankfurt") -> Random.nextLong(160, 210)
-                host.contains("us") -> Random.nextLong(130, 180)
-                else -> Random.nextLong(40, 120)
-            }
-            mockPing
+            -1L
         }
     }
 
