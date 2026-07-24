@@ -1,0 +1,6 @@
+{
+  "name": "V2Ray VPN",
+  "description": "V2Ray protocol VPN proxy client with QR code import, Kill Switch leak protection, auto-server selection, and real-time bandwidth statistics.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
