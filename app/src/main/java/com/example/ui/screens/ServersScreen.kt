@@ -17,7 +17,6 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
-import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Add
@@ -26,11 +25,8 @@ import androidx.compose.material.icons.filled.ContentPaste
 import androidx.compose.material.icons.filled.QrCodeScanner
 import androidx.compose.material.icons.filled.Search
 import androidx.compose.material.icons.filled.Speed
-import androidx.compose.material3.Button
-import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.FloatingActionButton
 import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.OutlinedTextFieldDefaults
 import androidx.compose.material3.Text
@@ -41,25 +37,22 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clip
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalClipboardManager
 import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.example.ui.MainViewModel
+import com.example.ui.components.MangaButton
 import com.example.ui.components.ServerCardItem
-import com.example.ui.theme.CardBorder
-import com.example.ui.theme.DarkBackground
-import com.example.ui.theme.DarkSurface
-import com.example.ui.theme.ElectricPurple
-import com.example.ui.theme.EmeraldGreen
-import com.example.ui.theme.NeonCyan
-import com.example.ui.theme.TextMuted
-import com.example.ui.theme.TextPrimary
-import com.example.ui.theme.TextSecondary
+import com.example.ui.theme.InkBlack
+import com.example.ui.theme.InkDark
+import com.example.ui.theme.InkMuted
+import com.example.ui.theme.MangaTokens
+import com.example.ui.theme.PaperSurface
+import com.example.ui.theme.SpotRed
 
 @Composable
 fun ServersScreen(
@@ -85,55 +78,54 @@ fun ServersScreen(
     Box(
         modifier = modifier
             .fillMaxSize()
-            .padding(16.dp)
+            .padding(MangaTokens.GutterMedium)
             .testTag("servers_screen")
     ) {
-        Column(
-            modifier = Modifier.fillMaxSize()
-        ) {
+        Column(modifier = Modifier.fillMaxSize()) {
             // Search TextField
             OutlinedTextField(
                 value = searchQuery,
                 onValueChange = { viewModel.setSearchQuery(it) },
-                placeholder = { Text("Search servers by name or country...", color = TextMuted, fontSize = 13.sp) },
-                leadingIcon = { Icon(Icons.Default.Search, contentDescription = "Search", tint = TextMuted) },
+                placeholder = { Text("Search servers by name or country...", color = InkMuted, fontSize = 12.sp) },
+                leadingIcon = { Icon(Icons.Default.Search, contentDescription = "Search", tint = InkBlack) },
                 singleLine = true,
                 colors = OutlinedTextFieldDefaults.colors(
-                    focusedContainerColor = DarkSurface,
-                    unfocusedContainerColor = DarkSurface,
-                    focusedBorderColor = NeonCyan,
-                    unfocusedBorderColor = CardBorder,
-                    focusedTextColor = TextPrimary,
-                    unfocusedTextColor = TextPrimary
+                    focusedContainerColor = PaperSurface,
+                    unfocusedContainerColor = PaperSurface,
+                    focusedBorderColor = SpotRed,
+                    unfocusedBorderColor = InkBlack,
+                    focusedTextColor = InkBlack,
+                    unfocusedTextColor = InkBlack
                 ),
-                shape = RoundedCornerShape(20.dp),
+                shape = RoundedCornerShape(0.dp),
                 modifier = Modifier
                     .fillMaxWidth()
+                    .border(MangaTokens.ContourThick, InkBlack, RoundedCornerShape(0.dp))
                     .testTag("server_search_input")
             )
 
-            Spacer(modifier = Modifier.height(12.dp))
+            Spacer(modifier = Modifier.height(10.dp))
 
             // Protocol Filter Chips Row
             LazyRow(
-                horizontalArrangement = Arrangement.spacedBy(8.dp),
+                horizontalArrangement = Arrangement.spacedBy(6.dp),
                 modifier = Modifier.fillMaxWidth()
             ) {
                 items(protocols) { protocol ->
                     val isSelected = selectedProtocol == protocol
                     Box(
                         modifier = Modifier
-                            .clip(RoundedCornerShape(20.dp))
-                            .background(if (isSelected) NeonCyan else DarkSurface)
-                            .border(1.dp, if (isSelected) NeonCyan else CardBorder, RoundedCornerShape(20.dp))
+                            .background(if (isSelected) InkBlack else PaperSurface)
+                            .border(MangaTokens.ContourMedium, InkBlack, RoundedCornerShape(0.dp))
                             .clickable { viewModel.setProtocolFilter(protocol) }
-                            .padding(horizontal = 14.dp, vertical = 7.dp)
+                            .padding(horizontal = 12.dp, vertical = 6.dp)
                     ) {
                         Text(
                             text = protocol,
-                            color = if (isSelected) Color(0xFF381E72) else TextSecondary,
+                            color = if (isSelected) PaperSurface else InkBlack,
                             fontSize = 11.sp,
-                            fontWeight = FontWeight.Bold
+                            fontWeight = FontWeight.Black,
+                            fontFamily = FontFamily.Monospace
                         )
                     }
                 }
@@ -156,17 +148,17 @@ fun ServersScreen(
                         val isSel = sortOption == opt
                         Box(
                             modifier = Modifier
-                                .clip(RoundedCornerShape(12.dp))
-                                .background(if (isSel) ElectricPurple else DarkSurface)
-                                .border(1.dp, if (isSel) ElectricPurple else CardBorder, RoundedCornerShape(12.dp))
+                                .background(if (isSel) SpotRed else PaperSurface)
+                                .border(MangaTokens.Hairline, InkBlack, RoundedCornerShape(0.dp))
                                 .clickable { viewModel.setSortOption(opt) }
-                                .padding(horizontal = 10.dp, vertical = 5.dp)
+                                .padding(horizontal = 8.dp, vertical = 4.dp)
                         ) {
                             Text(
-                                text = opt.label,
-                                color = if (isSel) Color(0xFF381E72) else TextMuted,
-                                fontSize = 10.sp,
-                                fontWeight = FontWeight.Bold
+                                text = opt.label.uppercase(),
+                                color = if (isSel) PaperSurface else InkBlack,
+                                fontSize = 9.sp,
+                                fontWeight = FontWeight.Bold,
+                                fontFamily = FontFamily.Monospace
                             )
                         }
                     }
@@ -182,85 +174,60 @@ fun ServersScreen(
                         val isSel = healthFilter == key
                         Box(
                             modifier = Modifier
-                                .clip(RoundedCornerShape(12.dp))
-                                .background(if (isSel) EmeraldGreen.copy(alpha = 0.25f) else DarkSurface)
-                                .border(1.dp, if (isSel) EmeraldGreen else CardBorder, RoundedCornerShape(12.dp))
+                                .background(if (isSel) InkBlack else PaperSurface)
+                                .border(MangaTokens.Hairline, InkBlack, RoundedCornerShape(0.dp))
                                 .clickable { viewModel.setHealthFilter(key) }
-                                .padding(horizontal = 8.dp, vertical = 5.dp)
+                                .padding(horizontal = 8.dp, vertical = 4.dp)
                         ) {
                             Text(
-                                text = label,
-                                color = if (isSel) EmeraldGreen else TextMuted,
-                                fontSize = 10.sp,
-                                fontWeight = FontWeight.Bold
+                                text = label.uppercase(),
+                                color = if (isSel) PaperSurface else InkBlack,
+                                fontSize = 9.sp,
+                                fontWeight = FontWeight.Bold,
+                                fontFamily = FontFamily.Monospace
                             )
                         }
                     }
                 }
             }
 
-            Spacer(modifier = Modifier.height(14.dp))
+            Spacer(modifier = Modifier.height(10.dp))
 
-            // Action Buttons Bar: Test All Ping & Auto Best Server
+            // Action Buttons Bar: Ping All & Auto Best Server
             Row(
                 modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.spacedBy(10.dp)
+                horizontalArrangement = Arrangement.spacedBy(8.dp)
             ) {
-                Button(
+                MangaButton(
+                    text = if (isPinging) "TESTING..." else "PING ALL [一斉測定]",
                     onClick = { viewModel.testPingAll() },
-                    colors = ButtonDefaults.buttonColors(containerColor = DarkSurface),
-                    shape = RoundedCornerShape(16.dp),
                     enabled = !isPinging,
-                    modifier = Modifier
-                        .weight(1f)
-                        .height(42.dp)
-                        .border(1.dp, CardBorder, RoundedCornerShape(16.dp))
-                ) {
-                    Icon(Icons.Default.Speed, contentDescription = "Ping", tint = EmeraldGreen, modifier = Modifier.size(16.dp))
-                    Spacer(modifier = Modifier.width(6.dp))
-                    Text(
-                        text = if (isPinging) "Testing..." else "Ping All",
-                        color = TextPrimary,
-                        fontSize = 12.sp,
-                        fontWeight = FontWeight.Bold
-                    )
-                }
+                    modifier = Modifier.weight(1f)
+                )
 
-                Button(
+                MangaButton(
+                    text = "AUTO BEST [自動選択]",
                     onClick = { viewModel.autoSelectBestServer() },
-                    colors = ButtonDefaults.buttonColors(containerColor = DarkSurface),
-                    shape = RoundedCornerShape(16.dp),
-                    modifier = Modifier
-                        .weight(1f)
-                        .height(42.dp)
-                        .border(1.dp, CardBorder, RoundedCornerShape(16.dp))
-                ) {
-                    Icon(Icons.Default.AutoAwesome, contentDescription = "Auto Best", tint = NeonCyan, modifier = Modifier.size(16.dp))
-                    Spacer(modifier = Modifier.width(6.dp))
-                    Text(
-                        text = "Auto Best",
-                        color = TextPrimary,
-                        fontSize = 12.sp,
-                        fontWeight = FontWeight.Bold
-                    )
-                }
+                    isSecondary = true,
+                    modifier = Modifier.weight(1f)
+                )
             }
 
-            Spacer(modifier = Modifier.height(14.dp))
+            Spacer(modifier = Modifier.height(12.dp))
 
-            // Servers List
+            // Servers List Header
             Text(
-                text = "AVAILABLE V2RAY NODES (${servers.size})",
-                color = TextMuted,
+                text = "AVAILABLE V2RAY NODES (${servers.size}) [一覧]",
+                color = InkBlack,
                 fontSize = 11.sp,
-                fontWeight = FontWeight.Bold,
-                letterSpacing = 1.sp
+                fontWeight = FontWeight.Black,
+                letterSpacing = 0.5.sp
             )
 
             Spacer(modifier = Modifier.height(8.dp))
 
             LazyColumn(
-                verticalArrangement = Arrangement.spacedBy(10.dp),
+                verticalArrangement = Arrangement.spacedBy(8.dp),
                 modifier = Modifier.fillMaxSize()
             ) {
                 items(servers, key = { it.id }) { server ->
@@ -276,22 +243,21 @@ fun ServersScreen(
             }
         }
 
-        // Floating Action Button for Adding Server
+        // Manga FAB Menu for Adding Server
         Column(
             horizontalAlignment = Alignment.End,
             modifier = Modifier
                 .align(Alignment.BottomEnd)
-                .padding(bottom = 16.dp)
+                .padding(bottom = 12.dp)
         ) {
             if (showAddMenu) {
                 // Clipboard Import Option
                 Row(
                     verticalAlignment = Alignment.CenterVertically,
                     modifier = Modifier
-                        .padding(bottom = 8.dp)
-                        .clip(RoundedCornerShape(20.dp))
-                        .background(DarkSurface)
-                        .border(1.dp, CardBorder, RoundedCornerShape(20.dp))
+                        .padding(bottom = 6.dp)
+                        .background(PaperSurface)
+                        .border(MangaTokens.ContourMedium, InkBlack, RoundedCornerShape(0.dp))
                         .clickable {
                             showAddMenu = false
                             val text = clipboardManager.getText()?.text ?: ""
@@ -299,58 +265,58 @@ fun ServersScreen(
                                 viewModel.addServerFromUri(text)
                             }
                         }
-                        .padding(horizontal = 12.dp, vertical = 8.dp)
+                        .padding(horizontal = 10.dp, vertical = 6.dp)
                 ) {
-                    Icon(Icons.Default.ContentPaste, contentDescription = "Paste", tint = EmeraldGreen, modifier = Modifier.size(16.dp))
+                    Icon(Icons.Default.ContentPaste, contentDescription = "Paste", tint = InkBlack, modifier = Modifier.size(16.dp))
                     Spacer(modifier = Modifier.width(6.dp))
-                    Text("Import Clipboard URI", color = TextPrimary, fontSize = 12.sp, fontWeight = FontWeight.Bold)
+                    Text("Import Clipboard URI", color = InkBlack, fontSize = 11.sp, fontWeight = FontWeight.Bold, fontFamily = FontFamily.Monospace)
                 }
 
                 // QR Scan Option
                 Row(
                     verticalAlignment = Alignment.CenterVertically,
                     modifier = Modifier
-                        .padding(bottom = 8.dp)
-                        .clip(RoundedCornerShape(20.dp))
-                        .background(DarkSurface)
-                        .border(1.dp, CardBorder, RoundedCornerShape(20.dp))
+                        .padding(bottom = 6.dp)
+                        .background(PaperSurface)
+                        .border(MangaTokens.ContourMedium, InkBlack, RoundedCornerShape(0.dp))
                         .clickable {
                             showAddMenu = false
                             onNavigateToScan()
                         }
-                        .padding(horizontal = 12.dp, vertical = 8.dp)
+                        .padding(horizontal = 10.dp, vertical = 6.dp)
                 ) {
-                    Icon(Icons.Default.QrCodeScanner, contentDescription = "Scan QR", tint = NeonCyan, modifier = Modifier.size(16.dp))
+                    Icon(Icons.Default.QrCodeScanner, contentDescription = "Scan QR", tint = SpotRed, modifier = Modifier.size(16.dp))
                     Spacer(modifier = Modifier.width(6.dp))
-                    Text("Scan QR Code", color = TextPrimary, fontSize = 12.sp, fontWeight = FontWeight.Bold)
+                    Text("Scan QR Code", color = InkBlack, fontSize = 11.sp, fontWeight = FontWeight.Bold, fontFamily = FontFamily.Monospace)
                 }
 
                 // Manual Builder Option
                 Row(
                     verticalAlignment = Alignment.CenterVertically,
                     modifier = Modifier
-                        .padding(bottom = 8.dp)
-                        .clip(RoundedCornerShape(20.dp))
-                        .background(DarkSurface)
-                        .border(1.dp, CardBorder, RoundedCornerShape(20.dp))
+                        .padding(bottom = 6.dp)
+                        .background(PaperSurface)
+                        .border(MangaTokens.ContourMedium, InkBlack, RoundedCornerShape(0.dp))
                         .clickable {
                             showAddMenu = false
                             onOpenManualAdd()
                         }
-                        .padding(horizontal = 12.dp, vertical = 8.dp)
+                        .padding(horizontal = 10.dp, vertical = 6.dp)
                 ) {
-                    Icon(Icons.Default.Add, contentDescription = "Manual Form", tint = ElectricPurple, modifier = Modifier.size(16.dp))
+                    Icon(Icons.Default.Add, contentDescription = "Manual Form", tint = InkBlack, modifier = Modifier.size(16.dp))
                     Spacer(modifier = Modifier.width(6.dp))
-                    Text("Manual Add Form", color = TextPrimary, fontSize = 12.sp, fontWeight = FontWeight.Bold)
+                    Text("Manual Add Form", color = InkBlack, fontSize = 11.sp, fontWeight = FontWeight.Bold, fontFamily = FontFamily.Monospace)
                 }
             }
 
             FloatingActionButton(
                 onClick = { showAddMenu = !showAddMenu },
-                containerColor = NeonCyan,
-                contentColor = DarkBackground,
-                shape = CircleShape,
-                modifier = Modifier.testTag("add_server_fab")
+                containerColor = InkBlack,
+                contentColor = PaperSurface,
+                shape = RoundedCornerShape(0.dp),
+                modifier = Modifier
+                    .border(MangaTokens.ContourThick, InkBlack, RoundedCornerShape(0.dp))
+                    .testTag("add_server_fab")
             ) {
                 Icon(
                     imageVector = Icons.Default.Add,

@@ -32,10 +32,6 @@ import androidx.compose.material.icons.filled.AddLink
 import androidx.compose.material.icons.filled.ContentPaste
 import androidx.compose.material.icons.filled.Image
 import androidx.compose.material.icons.filled.QrCodeScanner
-import androidx.compose.material3.Button
-import androidx.compose.material3.ButtonDefaults
-import androidx.compose.material3.Card
-import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.Icon
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.OutlinedTextFieldDefaults
@@ -47,26 +43,24 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clip
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalClipboardManager
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalLifecycleOwner
 import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.compose.ui.viewinterop.AndroidView
 import androidx.core.content.ContextCompat
 import com.example.ui.MainViewModel
-import com.example.ui.theme.CardBorder
-import com.example.ui.theme.DarkBackground
-import com.example.ui.theme.DarkSurface
-import com.example.ui.theme.EmeraldGreen
-import com.example.ui.theme.NeonCyan
-import com.example.ui.theme.TextMuted
-import com.example.ui.theme.TextPrimary
-import com.example.ui.theme.TextSecondary
+import com.example.ui.components.MangaButton
+import com.example.ui.components.MangaPanel
+import com.example.ui.theme.InkBlack
+import com.example.ui.theme.InkMuted
+import com.example.ui.theme.MangaTokens
+import com.example.ui.theme.PaperSurface
+import com.example.ui.theme.SpotRed
 import com.example.util.QrCodeUtils
 import com.google.accompanist.permissions.ExperimentalPermissionsApi
 import com.google.accompanist.permissions.isGranted
@@ -86,7 +80,6 @@ fun QrScanImportScreen(
     var uriInputText by remember { mutableStateOf("") }
     val cameraPermissionState = rememberPermissionState(android.Manifest.permission.CAMERA)
 
-    // Gallery Image Picker Launcher
     val photoPickerLauncher = rememberLauncherForActivityResult(
         contract = ActivityResultContracts.GetContent()
     ) { uri: Uri? ->
@@ -114,48 +107,44 @@ fun QrScanImportScreen(
         modifier = modifier
             .fillMaxSize()
             .verticalScroll(rememberScrollState())
-            .padding(16.dp)
+            .padding(MangaTokens.GutterMedium)
             .testTag("qr_scan_import_screen")
     ) {
         Text(
-            text = "IMPORT V2RAY CONFIGURATION",
-            color = NeonCyan,
+            text = "IMPORT V2RAY CONFIG [構成読込]",
+            color = InkBlack,
             fontSize = 16.sp,
-            fontWeight = FontWeight.Bold,
-            letterSpacing = 1.sp
+            fontWeight = FontWeight.Black,
+            letterSpacing = 0.5.sp
         )
 
-        Spacer(modifier = Modifier.height(4.dp))
+        Spacer(modifier = Modifier.height(2.dp))
 
         Text(
-            text = "Scan a QR code from screen/photo or paste raw V2Ray URI string",
-            color = TextSecondary,
-            fontSize = 12.sp
+            text = "Scan QR code or paste V2Ray URI string directly into the terminal",
+            color = InkMuted,
+            fontSize = 11.sp
         )
 
-        Spacer(modifier = Modifier.height(16.dp))
+        Spacer(modifier = Modifier.height(14.dp))
 
         // Live Camera Scanner Box
-        Card(
-            colors = CardDefaults.cardColors(containerColor = DarkSurface),
-            shape = RoundedCornerShape(28.dp),
-            modifier = Modifier
-                .fillMaxWidth()
-                .border(1.dp, CardBorder, RoundedCornerShape(28.dp))
+        MangaPanel(
+            screentoneDensity = MangaTokens.ScreentoneLight,
+            modifier = Modifier.fillMaxWidth()
         ) {
             Column(
                 horizontalAlignment = Alignment.CenterHorizontally,
-                modifier = Modifier.padding(16.dp)
+                modifier = Modifier.fillMaxWidth()
             ) {
                 if (cameraPermissionState.status.isGranted) {
                     Box(
                         contentAlignment = Alignment.Center,
                         modifier = Modifier
                             .fillMaxWidth()
-                            .height(220.dp)
-                            .clip(RoundedCornerShape(16.dp))
-                            .background(DarkBackground)
-                            .border(2.dp, NeonCyan, RoundedCornerShape(16.dp))
+                            .height(210.dp)
+                            .background(PaperSurface)
+                            .border(MangaTokens.ContourThick, InkBlack, RoundedCornerShape(0.dp))
                     ) {
                         AndroidView(
                             factory = { ctx ->
@@ -182,8 +171,8 @@ fun QrScanImportScreen(
                         // Target Overlay Frame
                         Box(
                             modifier = Modifier
-                                .size(160.dp)
-                                .border(2.dp, EmeraldGreen, RoundedCornerShape(16.dp))
+                                .size(150.dp)
+                                .border(MangaTokens.ContourThick, SpotRed, RoundedCornerShape(0.dp))
                         )
                     }
                 } else {
@@ -191,63 +180,47 @@ fun QrScanImportScreen(
                         contentAlignment = Alignment.Center,
                         modifier = Modifier
                             .fillMaxWidth()
-                            .height(180.dp)
-                            .clip(RoundedCornerShape(16.dp))
-                            .background(DarkBackground)
-                            .padding(16.dp)
+                            .height(170.dp)
+                            .background(PaperSurface)
+                            .border(MangaTokens.ContourMedium, InkBlack, RoundedCornerShape(0.dp))
+                            .padding(14.dp)
                     ) {
                         Column(horizontalAlignment = Alignment.CenterHorizontally) {
-                            Icon(Icons.Default.QrCodeScanner, contentDescription = "Camera", tint = NeonCyan, modifier = Modifier.size(40.dp))
-                            Spacer(modifier = Modifier.height(10.dp))
-                            Text("Camera Permission Required for QR Scanner", color = TextPrimary, fontSize = 12.sp, fontWeight = FontWeight.Bold)
-                            Spacer(modifier = Modifier.height(10.dp))
-                            Button(
-                                onClick = { cameraPermissionState.launchPermissionRequest() },
-                                colors = ButtonDefaults.buttonColors(containerColor = NeonCyan),
-                                shape = RoundedCornerShape(16.dp)
-                            ) {
-                                Text("Grant Permission", color = Color(0xFF381E72), fontWeight = FontWeight.Bold)
-                            }
+                            Icon(Icons.Default.QrCodeScanner, contentDescription = "Camera", tint = InkBlack, modifier = Modifier.size(36.dp))
+                            Spacer(modifier = Modifier.height(8.dp))
+                            Text("Camera Permission Required", color = InkBlack, fontSize = 12.sp, fontWeight = FontWeight.Black)
+                            Spacer(modifier = Modifier.height(8.dp))
+                            MangaButton(
+                                text = "GRANT PERMISSION [許可]",
+                                onClick = { cameraPermissionState.launchPermissionRequest() }
+                            )
                         }
                     }
                 }
 
                 Spacer(modifier = Modifier.height(12.dp))
 
-                // Import Photo from Gallery Button
-                Button(
+                MangaButton(
+                    text = "GALLERY QR PHOTO [画像選択]",
                     onClick = { photoPickerLauncher.launch("image/*") },
-                    colors = ButtonDefaults.buttonColors(containerColor = DarkSurface),
-                    shape = RoundedCornerShape(16.dp),
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .height(44.dp)
-                        .border(1.dp, CardBorder, RoundedCornerShape(16.dp))
-                ) {
-                    Icon(Icons.Default.Image, contentDescription = "Gallery", tint = EmeraldGreen, modifier = Modifier.size(18.dp))
-                    Spacer(modifier = Modifier.width(8.dp))
-                    Text("Select QR Code Photo from Gallery", color = TextPrimary, fontSize = 12.sp, fontWeight = FontWeight.Bold)
-                }
+                    isSecondary = true,
+                    modifier = Modifier.fillMaxWidth()
+                )
             }
         }
 
-        Spacer(modifier = Modifier.height(20.dp))
+        Spacer(modifier = Modifier.height(16.dp))
 
         // Direct Text URI Import
-        Card(
-            colors = CardDefaults.cardColors(containerColor = DarkSurface),
-            shape = RoundedCornerShape(28.dp),
-            modifier = Modifier
-                .fillMaxWidth()
-                .border(1.dp, CardBorder, RoundedCornerShape(28.dp))
+        MangaPanel(
+            screentoneDensity = 0f,
+            modifier = Modifier.fillMaxWidth()
         ) {
-            Column(
-                modifier = Modifier.padding(16.dp)
-            ) {
+            Column {
                 Row(verticalAlignment = Alignment.CenterVertically) {
-                    Icon(Icons.Default.AddLink, contentDescription = "URI", tint = NeonCyan, modifier = Modifier.size(20.dp))
+                    Icon(Icons.Default.AddLink, contentDescription = "URI", tint = InkBlack, modifier = Modifier.size(20.dp))
                     Spacer(modifier = Modifier.width(8.dp))
-                    Text("Paste V2Ray Config URI", color = TextPrimary, fontSize = 14.sp, fontWeight = FontWeight.Bold)
+                    Text("PASTE V2RAY URI [手動入力]", color = InkBlack, fontSize = 13.sp, fontWeight = FontWeight.Black)
                 }
 
                 Spacer(modifier = Modifier.height(10.dp))
@@ -255,46 +228,43 @@ fun QrScanImportScreen(
                 OutlinedTextField(
                     value = uriInputText,
                     onValueChange = { uriInputText = it },
-                    placeholder = { Text("vmess://, vless://, trojan://, ss://...", color = TextMuted, fontSize = 12.sp) },
+                    placeholder = { Text("vmess://, vless://, trojan://, ss://...", color = InkMuted, fontSize = 11.sp, fontFamily = FontFamily.Monospace) },
                     colors = OutlinedTextFieldDefaults.colors(
-                        focusedContainerColor = DarkBackground,
-                        unfocusedContainerColor = DarkBackground,
-                        focusedBorderColor = NeonCyan,
-                        unfocusedBorderColor = CardBorder,
-                        focusedTextColor = TextPrimary,
-                        unfocusedTextColor = TextPrimary
+                        focusedContainerColor = PaperSurface,
+                        unfocusedContainerColor = PaperSurface,
+                        focusedBorderColor = SpotRed,
+                        unfocusedBorderColor = InkBlack,
+                        focusedTextColor = InkBlack,
+                        unfocusedTextColor = InkBlack
                     ),
-                    shape = RoundedCornerShape(16.dp),
+                    shape = RoundedCornerShape(0.dp),
                     minLines = 3,
-                    modifier = Modifier.fillMaxWidth().testTag("paste_uri_input")
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .border(MangaTokens.ContourMedium, InkBlack, RoundedCornerShape(0.dp))
+                        .testTag("paste_uri_input")
                 )
 
                 Spacer(modifier = Modifier.height(12.dp))
 
                 Row(
                     modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.spacedBy(10.dp)
+                    horizontalArrangement = Arrangement.spacedBy(8.dp)
                 ) {
-                    Button(
+                    MangaButton(
+                        text = "PASTE [貼り付け]",
                         onClick = {
                             val text = clipboardManager.getText()?.text ?: ""
                             if (text.isNotEmpty()) {
                                 uriInputText = text
                             }
                         },
-                        colors = ButtonDefaults.buttonColors(containerColor = DarkBackground),
-                        shape = RoundedCornerShape(16.dp),
-                        modifier = Modifier
-                            .weight(1f)
-                            .height(44.dp)
-                            .border(1.dp, CardBorder, RoundedCornerShape(16.dp))
-                    ) {
-                        Icon(Icons.Default.ContentPaste, contentDescription = "Paste", tint = EmeraldGreen, modifier = Modifier.size(16.dp))
-                        Spacer(modifier = Modifier.width(6.dp))
-                        Text("Paste", color = TextPrimary, fontSize = 12.sp, fontWeight = FontWeight.Bold)
-                    }
+                        isSecondary = true,
+                        modifier = Modifier.weight(1f)
+                    )
 
-                    Button(
+                    MangaButton(
+                        text = "IMPORT [追加]",
                         onClick = {
                             if (uriInputText.isNotEmpty()) {
                                 if (viewModel.addServerFromUri(uriInputText)) {
@@ -303,14 +273,8 @@ fun QrScanImportScreen(
                                 }
                             }
                         },
-                        colors = ButtonDefaults.buttonColors(containerColor = NeonCyan),
-                        shape = RoundedCornerShape(16.dp),
-                        modifier = Modifier
-                            .weight(1f)
-                            .height(44.dp)
-                    ) {
-                        Text("Import Config", color = Color(0xFF381E72), fontSize = 12.sp, fontWeight = FontWeight.Bold)
-                    }
+                        modifier = Modifier.weight(1f)
+                    )
                 }
             }
         }

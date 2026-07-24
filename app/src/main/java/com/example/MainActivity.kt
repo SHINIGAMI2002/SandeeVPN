@@ -121,12 +121,11 @@ fun V2RayVpnApp(viewModel: MainViewModel) {
             val currentRoute = navBackStackEntry?.destination?.route
 
             NavigationBar(
-                containerColor = DarkSurface,
-                tonalElevation = 8.dp,
+                containerColor = com.example.ui.theme.PaperSurface,
+                tonalElevation = 0.dp,
                 modifier = Modifier
-                    .height(72.dp)
-                    .border(1.dp, CardBorder, RoundedCornerShape(topStart = 24.dp, topEnd = 24.dp))
-                    .clip(RoundedCornerShape(topStart = 24.dp, topEnd = 24.dp))
+                    .height(68.dp)
+                    .border(com.example.ui.theme.MangaTokens.ContourThick, com.example.ui.theme.InkBlack, RoundedCornerShape(0.dp))
                     .testTag("bottom_navigation_bar")
             ) {
                 screens.forEach { screen ->
@@ -146,20 +145,21 @@ fun V2RayVpnApp(viewModel: MainViewModel) {
                             Icon(
                                 imageVector = screen.icon,
                                 contentDescription = screen.title,
-                                tint = if (selected) androidx.compose.ui.graphics.Color(0xFF381E72) else TextMuted,
-                                modifier = Modifier.size(20.dp)
+                                tint = if (selected) com.example.ui.theme.PaperSurface else com.example.ui.theme.InkBlack,
+                                modifier = Modifier.size(18.dp)
                             )
                         },
                         label = {
                             Text(
                                 text = screen.title,
-                                color = if (selected) NeonCyan else TextMuted,
-                                fontSize = 10.sp,
-                                fontWeight = if (selected) FontWeight.Bold else FontWeight.Normal
+                                color = if (selected) com.example.ui.theme.SpotRed else com.example.ui.theme.InkDark,
+                                fontSize = 9.sp,
+                                fontWeight = FontWeight.Black,
+                                fontFamily = androidx.compose.ui.text.font.FontFamily.Monospace
                             )
                         },
                         colors = NavigationBarItemDefaults.colors(
-                            indicatorColor = ElectricPurple
+                            indicatorColor = if (selected) com.example.ui.theme.SpotRed else com.example.ui.theme.InkBlack
                         )
                     )
                 }

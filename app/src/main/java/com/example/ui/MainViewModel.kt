@@ -66,6 +66,12 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
     private val _healthFilter = MutableStateFlow("ALL") // ALL, HEALTHY, LOW_LOAD
     val healthFilter: StateFlow<String> = _healthFilter.asStateFlow()
 
+    private val _mangaEffectsEnabled = MutableStateFlow(true)
+    val mangaEffectsEnabled: StateFlow<Boolean> = _mangaEffectsEnabled.asStateFlow()
+
+    private val _misalignedPrintEnabled = MutableStateFlow(true)
+    val misalignedPrintEnabled: StateFlow<Boolean> = _misalignedPrintEnabled.asStateFlow()
+
     val filteredServers: StateFlow<List<V2RayServer>>
 
     init {
@@ -286,6 +292,16 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
     fun resetKillSwitchGuard() {
         serviceManager.resetKillSwitchIsolation()
         showToast("Unblocked internet traffic")
+    }
+
+    fun toggleMangaEffects(enabled: Boolean) {
+        _mangaEffectsEnabled.value = enabled
+        showToast("Manga Ink & Paper Grain: ${if (enabled) "ON" else "OFF"}")
+    }
+
+    fun toggleMisalignedPrint(enabled: Boolean) {
+        _misalignedPrintEnabled.value = enabled
+        showToast("Misaligned Spot Color Print: ${if (enabled) "ON" else "OFF"}")
     }
 
     private fun showToast(msg: String) {

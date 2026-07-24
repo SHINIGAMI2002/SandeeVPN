@@ -1,6 +1,5 @@
 package com.example.ui.screens
 
-import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -16,50 +15,44 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.ChevronRight
-import androidx.compose.material.icons.filled.Public
 import androidx.compose.material.icons.filled.QrCodeScanner
 import androidx.compose.material.icons.filled.Security
 import androidx.compose.material.icons.filled.Speed
-import androidx.compose.material3.Card
-import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.testTag
-import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import com.example.R
 import com.example.data.model.V2RayServer
 import com.example.service.V2RayConnectionState
 import com.example.ui.MainViewModel
 import com.example.ui.components.ConnectButton
+import com.example.ui.components.DataUsageGraphCard
 import com.example.ui.components.KillSwitchBanner
+import com.example.ui.components.MangaBadge
+import com.example.ui.components.MangaPanel
 import com.example.ui.components.SpeedMeterCard
 import com.example.ui.components.TerminalLogView
-import com.example.ui.theme.CardBorder
-import com.example.ui.theme.DarkSurface
-import com.example.ui.theme.DarkSurfaceVariant
-import com.example.ui.theme.EmeraldGreen
-import com.example.ui.theme.NeonCyan
-import com.example.ui.theme.TextMuted
-import com.example.ui.theme.TextPrimary
-import com.example.ui.theme.TextSecondary
-import com.example.ui.theme.WarningCoral
+import com.example.ui.components.screentoneBackground
+import com.example.ui.theme.InkBlack
+import com.example.ui.theme.InkDark
+import com.example.ui.theme.InkMuted
+import com.example.ui.theme.MangaTokens
+import com.example.ui.theme.PaperSurface
+import com.example.ui.theme.SpotRed
 
 @Composable
 fun DashboardScreen(
@@ -81,84 +74,59 @@ fun DashboardScreen(
     val isKillSwitchEnabled by viewModel.serviceManager.killSwitchEnabled.collectAsStateWithLifecycle()
     val isLeakBlocked by viewModel.serviceManager.isLeakBlockedByKillSwitch.collectAsStateWithLifecycle()
     val activeIpAddress by viewModel.serviceManager.activeIpAddress.collectAsStateWithLifecycle()
+    val mangaEffectsEnabled by viewModel.mangaEffectsEnabled.collectAsStateWithLifecycle()
 
     Column(
         modifier = modifier
             .fillMaxSize()
             .verticalScroll(rememberScrollState())
-            .padding(16.dp)
+            .padding(MangaTokens.GutterMedium)
             .testTag("dashboard_screen")
     ) {
-        // Hero Graphic Banner Header
-        Card(
-            colors = CardDefaults.cardColors(containerColor = DarkSurface),
-            shape = RoundedCornerShape(28.dp),
-            modifier = Modifier
-                .fillMaxWidth()
-                .border(1.dp, CardBorder, RoundedCornerShape(28.dp))
+        // Manga Chapter Title Banner (PANEL 01)
+        MangaPanel(
+            screentoneDensity = MangaTokens.ScreentoneLight,
+            modifier = Modifier.fillMaxWidth()
         ) {
-            Box(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .height(95.dp)
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.SpaceBetween
             ) {
-                Image(
-                    painter = painterResource(id = R.drawable.img_vpn_shield_hero_1784916569003),
-                    contentDescription = "VPN Shield Hero",
-                    contentScale = ContentScale.Crop,
-                    modifier = Modifier
-                        .fillMaxSize()
-                        .clip(RoundedCornerShape(28.dp))
-                )
-
-                Box(
-                    modifier = Modifier
-                        .fillMaxSize()
-                        .background(Color.Black.copy(alpha = 0.55f))
-                        .padding(16.dp)
-                ) {
-                    Row(
-                        modifier = Modifier.fillMaxSize(),
-                        verticalAlignment = Alignment.CenterVertically,
-                        horizontalArrangement = Arrangement.SpaceBetween
-                    ) {
-                        Column {
-                            Text(
-                                text = "V2RAY SAFE VPN",
-                                color = NeonCyan,
-                                fontSize = 16.sp,
-                                fontWeight = FontWeight.ExtraBold,
-                                letterSpacing = 1.sp
-                            )
-                            Spacer(modifier = Modifier.height(2.dp))
-                            Text(
-                                text = "IP: $activeIpAddress",
-                                color = TextPrimary,
-                                fontSize = 11.sp,
-                                fontWeight = FontWeight.Medium
-                            )
-                        }
-
-                        Box(
-                            modifier = Modifier
-                                .clip(RoundedCornerShape(20.dp))
-                                .background(if (connectionState == V2RayConnectionState.CONNECTED) EmeraldGreen.copy(alpha = 0.2f) else WarningCoral.copy(alpha = 0.2f))
-                                .border(1.dp, if (connectionState == V2RayConnectionState.CONNECTED) EmeraldGreen else WarningCoral, RoundedCornerShape(20.dp))
-                                .padding(horizontal = 12.dp, vertical = 6.dp)
-                        ) {
-                            Text(
-                                text = if (connectionState == V2RayConnectionState.CONNECTED) "PROTECTED" else "UNPROTECTED",
-                                color = if (connectionState == V2RayConnectionState.CONNECTED) EmeraldGreen else WarningCoral,
-                                fontSize = 10.sp,
-                                fontWeight = FontWeight.Bold
-                            )
-                        }
-                    }
+                Column {
+                    Text(
+                        text = "MANGA PAGE 01 • V2RAY CORE",
+                        color = InkMuted,
+                        fontSize = 10.sp,
+                        fontWeight = FontWeight.Black,
+                        fontFamily = FontFamily.Monospace,
+                        letterSpacing = 1.sp
+                    )
+                    Text(
+                        text = "SAFE VPN TUNNEL [要塞]",
+                        color = InkBlack,
+                        fontSize = 18.sp,
+                        fontWeight = FontWeight.Black,
+                        letterSpacing = 0.5.sp
+                    )
+                    Spacer(modifier = Modifier.height(2.dp))
+                    Text(
+                        text = "PUBLIC IP: $activeIpAddress",
+                        color = InkDark,
+                        fontSize = 11.sp,
+                        fontWeight = FontWeight.Bold,
+                        fontFamily = FontFamily.Monospace
+                    )
                 }
+
+                MangaBadge(
+                    text = if (connectionState == V2RayConnectionState.CONNECTED) "PROTECTED" else "UNPROTECTED",
+                    isActive = connectionState == V2RayConnectionState.CONNECTED
+                )
             }
         }
 
-        Spacer(modifier = Modifier.height(16.dp))
+        Spacer(modifier = Modifier.height(MangaTokens.GutterMedium))
 
         // Kill Switch Warning Banner
         KillSwitchBanner(
@@ -167,54 +135,58 @@ fun DashboardScreen(
             onReset = { viewModel.resetKillSwitchGuard() }
         )
 
-        Spacer(modifier = Modifier.height(16.dp))
+        Spacer(modifier = Modifier.height(MangaTokens.GutterMedium))
 
-        // Main One-Click Connect Button
+        // Main Manga Core Connection Panel (PANEL 02: Disconnected Quiet Panel -> Speed Lines -> Impact Frame -> Inked Tunnel)
         ConnectButton(
             connectionState = connectionState,
             connectionDurationSec = durationSec,
+            dlSpeedKbps = dlSpeed,
+            ulSpeedKbps = ulSpeed,
             onClick = { viewModel.toggleConnect() },
             modifier = Modifier.fillMaxWidth()
         )
 
-        Spacer(modifier = Modifier.height(20.dp))
+        Spacer(modifier = Modifier.height(MangaTokens.GutterMedium))
 
-        // Selected Server Selector Card
+        // Selected Server Card (PANEL 03)
         SelectedServerCard(
             server = selectedServer,
             onClick = onNavigateToServers
         )
 
-        Spacer(modifier = Modifier.height(16.dp))
+        Spacer(modifier = Modifier.height(MangaTokens.GutterMedium))
 
-        // Real-Time Speed & Bandwidth Waveform
+        // Speed Meter & Waveform Card (PANEL 04)
         SpeedMeterCard(
             downloadKbps = dlSpeed,
             uploadKbps = ulSpeed,
             totalDlMb = totalDl,
             totalUlMb = totalUl,
-            waveform = waveform
+            waveform = waveform,
+            effectsEnabled = mangaEffectsEnabled
         )
 
-        Spacer(modifier = Modifier.height(16.dp))
+        Spacer(modifier = Modifier.height(MangaTokens.GutterMedium))
 
-        // Data Usage Analytics & Visual Graph
-        com.example.ui.components.DataUsageGraphCard(
+        // Data Usage Graph Card
+        DataUsageGraphCard(
             currentSessionDlMb = totalDl,
-            currentSessionUlMb = totalUl
+            currentSessionUlMb = totalUl,
+            effectsEnabled = mangaEffectsEnabled
         )
 
-        Spacer(modifier = Modifier.height(16.dp))
+        Spacer(modifier = Modifier.height(MangaTokens.GutterMedium))
 
         // Quick Action Chips Row
         Row(
             modifier = Modifier.fillMaxWidth(),
-            horizontalArrangement = Arrangement.spacedBy(10.dp)
+            horizontalArrangement = Arrangement.spacedBy(MangaTokens.GutterSmall)
         ) {
             QuickActionChip(
                 icon = Icons.Default.QrCodeScanner,
                 title = "Scan QR",
-                color = NeonCyan,
+                japaneseLabel = "読込",
                 onClick = onNavigateToScan,
                 modifier = Modifier.weight(1f)
             )
@@ -222,7 +194,7 @@ fun DashboardScreen(
             QuickActionChip(
                 icon = Icons.Default.Speed,
                 title = "Auto Best",
-                color = EmeraldGreen,
+                japaneseLabel = "最適",
                 onClick = { viewModel.autoSelectBestServer() },
                 modifier = Modifier.weight(1f)
             )
@@ -230,13 +202,13 @@ fun DashboardScreen(
             QuickActionChip(
                 icon = Icons.Default.Security,
                 title = "Kill Switch",
-                color = WarningCoral,
+                japaneseLabel = "遮断",
                 onClick = onNavigateToKillSwitch,
                 modifier = Modifier.weight(1f)
             )
         }
 
-        Spacer(modifier = Modifier.height(16.dp))
+        Spacer(modifier = Modifier.height(MangaTokens.GutterMedium))
 
         // Terminal Log Terminal View
         TerminalLogView(logs = logs)
@@ -248,57 +220,50 @@ private fun SelectedServerCard(
     server: V2RayServer?,
     onClick: () -> Unit
 ) {
-    Card(
-        colors = CardDefaults.cardColors(containerColor = DarkSurface),
-        shape = RoundedCornerShape(24.dp),
+    MangaPanel(
+        screentoneDensity = 0f,
         modifier = Modifier
             .fillMaxWidth()
-            .border(1.dp, CardBorder, RoundedCornerShape(24.dp))
             .clickable(onClick = onClick)
             .testTag("selected_server_card")
     ) {
-        Row(
-            modifier = Modifier.padding(16.dp),
-            verticalAlignment = Alignment.CenterVertically
-        ) {
+        Row(verticalAlignment = Alignment.CenterVertically) {
             Box(
                 contentAlignment = Alignment.Center,
                 modifier = Modifier
-                    .size(44.dp)
-                    .clip(CircleShape)
-                    .background(DarkSurfaceVariant)
+                    .size(40.dp)
+                    .background(InkBlack)
             ) {
                 Text(
                     text = server?.flagEmoji ?: "🌐",
-                    fontSize = 22.sp
+                    fontSize = 20.sp
                 )
             }
 
-            Spacer(modifier = Modifier.width(14.dp))
+            Spacer(modifier = Modifier.width(12.dp))
 
-            Column(
-                modifier = Modifier.weight(1f)
-            ) {
+            Column(modifier = Modifier.weight(1f)) {
                 Text(
-                    text = "CURRENT SERVER",
-                    color = TextMuted,
-                    fontSize = 10.sp,
-                    fontWeight = FontWeight.Bold,
-                    letterSpacing = 1.sp
+                    text = "CURRENT NODE [選択サーバー]",
+                    color = InkMuted,
+                    fontSize = 9.sp,
+                    fontWeight = FontWeight.Black,
+                    letterSpacing = 0.5.sp
                 )
                 Spacer(modifier = Modifier.height(2.dp))
                 Text(
                     text = server?.name ?: "Tap to Select Server",
-                    color = TextPrimary,
-                    fontSize = 15.sp,
-                    fontWeight = FontWeight.Bold,
+                    color = InkBlack,
+                    fontSize = 14.sp,
+                    fontWeight = FontWeight.Black,
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis
                 )
                 Text(
                     text = if (server != null) "${server.protocol} • ${server.server}:${server.port}" else "No node selected",
-                    color = TextSecondary,
-                    fontSize = 12.sp,
+                    color = InkDark,
+                    fontSize = 11.sp,
+                    fontFamily = FontFamily.Monospace,
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis
                 )
@@ -307,15 +272,15 @@ private fun SelectedServerCard(
             if (server != null && server.pingMs > 0) {
                 Box(
                     modifier = Modifier
-                        .clip(RoundedCornerShape(12.dp))
-                        .background(EmeraldGreen.copy(alpha = 0.15f))
-                        .padding(horizontal = 10.dp, vertical = 5.dp)
+                        .background(InkBlack)
+                        .padding(horizontal = 8.dp, vertical = 4.dp)
                 ) {
                     Text(
                         text = "${server.pingMs}ms",
-                        color = EmeraldGreen,
-                        fontSize = 11.sp,
-                        fontWeight = FontWeight.Bold
+                        color = PaperSurface,
+                        fontSize = 10.sp,
+                        fontWeight = FontWeight.Black,
+                        fontFamily = FontFamily.Monospace
                     )
                 }
                 Spacer(modifier = Modifier.width(6.dp))
@@ -324,7 +289,7 @@ private fun SelectedServerCard(
             Icon(
                 imageVector = Icons.Default.ChevronRight,
                 contentDescription = "Switch Server",
-                tint = TextMuted,
+                tint = InkBlack,
                 modifier = Modifier.size(20.dp)
             )
         }
@@ -335,36 +300,45 @@ private fun SelectedServerCard(
 private fun QuickActionChip(
     icon: androidx.compose.ui.graphics.vector.ImageVector,
     title: String,
-    color: Color,
+    japaneseLabel: String,
     onClick: () -> Unit,
     modifier: Modifier = Modifier
 ) {
-    Card(
-        colors = CardDefaults.cardColors(containerColor = DarkSurface),
-        shape = RoundedCornerShape(20.dp),
+    Box(
         modifier = modifier
-            .border(1.dp, CardBorder, RoundedCornerShape(20.dp))
+            .background(PaperSurface)
+            .border(MangaTokens.ContourMedium, InkBlack, RoundedCornerShape(0.dp))
             .clickable(onClick = onClick)
+            .padding(vertical = 10.dp, horizontal = 8.dp)
     ) {
         Row(
-            modifier = Modifier.padding(vertical = 12.dp, horizontal = 10.dp),
             verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.Center
+            horizontalArrangement = Arrangement.SpaceBetween,
+            modifier = Modifier.fillMaxWidth()
         ) {
             Icon(
                 imageVector = icon,
                 contentDescription = title,
-                tint = color,
-                modifier = Modifier.size(18.dp)
+                tint = InkBlack,
+                modifier = Modifier.size(16.dp)
             )
-            Spacer(modifier = Modifier.width(6.dp))
-            Text(
-                text = title,
-                color = TextPrimary,
-                fontSize = 12.sp,
-                fontWeight = FontWeight.Bold,
-                maxLines = 1
-            )
+            Spacer(modifier = Modifier.width(4.dp))
+            Column {
+                Text(
+                    text = title.uppercase(),
+                    color = InkBlack,
+                    fontSize = 10.sp,
+                    fontWeight = FontWeight.Black,
+                    fontFamily = FontFamily.Monospace,
+                    maxLines = 1
+                )
+                Text(
+                    text = japaneseLabel,
+                    color = SpotRed,
+                    fontSize = 9.sp,
+                    fontWeight = FontWeight.Bold
+                )
+            }
         }
     }
 }

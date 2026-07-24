@@ -1,7 +1,5 @@
 package com.example.ui.components
 
-import androidx.compose.animation.core.animateFloatAsState
-import androidx.compose.animation.core.tween
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -18,15 +16,14 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.lazy.LazyRow
+import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.BarChart
 import androidx.compose.material.icons.filled.DataUsage
 import androidx.compose.material.icons.filled.Download
 import androidx.compose.material.icons.filled.Upload
-import androidx.compose.material3.Card
-import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -37,26 +34,21 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clip
-import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
-import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import com.example.ui.theme.CardBorder
-import com.example.ui.theme.DarkSurface
-import com.example.ui.theme.DarkSurfaceVariant
-import com.example.ui.theme.ElectricPurple
-import com.example.ui.theme.EmeraldGreen
-import com.example.ui.theme.NeonCyan
-import com.example.ui.theme.TextMuted
-import com.example.ui.theme.TextPrimary
-import com.example.ui.theme.TextSecondary
+import com.example.ui.theme.InkBlack
+import com.example.ui.theme.InkDark
+import com.example.ui.theme.InkMuted
+import com.example.ui.theme.MangaTokens
+import com.example.ui.theme.PaperSurface
+import com.example.ui.theme.SpotRed
 
 enum class UsageTimeframe(val label: String) {
     DAILY("Daily"),
@@ -66,6 +58,7 @@ enum class UsageTimeframe(val label: String) {
 
 data class DataUsageBarPoint(
     val label: String,
+    val panelTitle: String,
     val downloadMb: Float,
     val uploadMb: Float
 ) {
@@ -76,40 +69,40 @@ data class DataUsageBarPoint(
 fun DataUsageGraphCard(
     currentSessionDlMb: Double,
     currentSessionUlMb: Double,
-    modifier: Modifier = Modifier
+    modifier: Modifier = Modifier,
+    effectsEnabled: Boolean = true
 ) {
     var selectedTimeframe by remember { mutableStateOf(UsageTimeframe.DAILY) }
 
-    // Mock realistic consumption histories for Daily, Weekly, Monthly
     val dailyData = remember(currentSessionDlMb, currentSessionUlMb) {
         listOf(
-            DataUsageBarPoint("Mon", 320f, 85f),
-            DataUsageBarPoint("Tue", 540f, 120f),
-            DataUsageBarPoint("Wed", 890f, 210f),
-            DataUsageBarPoint("Thu", 420f, 95f),
-            DataUsageBarPoint("Fri", 1250f, 340f),
-            DataUsageBarPoint("Sat", 980f, 280f),
-            DataUsageBarPoint("Today", (620f + currentSessionDlMb.toFloat()), (150f + currentSessionUlMb.toFloat()))
+            DataUsageBarPoint("Mon", "第7コマ", 320f, 85f),
+            DataUsageBarPoint("Tue", "第6コマ", 540f, 120f),
+            DataUsageBarPoint("Wed", "第5コマ", 890f, 210f),
+            DataUsageBarPoint("Thu", "第4コマ", 420f, 95f),
+            DataUsageBarPoint("Fri", "第3コマ", 1250f, 340f),
+            DataUsageBarPoint("Sat", "第2コマ", 980f, 280f),
+            DataUsageBarPoint("Today", "第1コマ", (620f + currentSessionDlMb.toFloat()), (150f + currentSessionUlMb.toFloat()))
         )
     }
 
     val weeklyData = remember(currentSessionDlMb) {
         listOf(
-            DataUsageBarPoint("Wk 1", 3200f, 850f),
-            DataUsageBarPoint("Wk 2", 4800f, 1200f),
-            DataUsageBarPoint("Wk 3", 2900f, 710f),
-            DataUsageBarPoint("Wk 4", (5100f + (currentSessionDlMb * 2).toFloat()), 1400f)
+            DataUsageBarPoint("Wk 1", "第4コマ", 3200f, 850f),
+            DataUsageBarPoint("Wk 2", "第3コマ", 4800f, 1200f),
+            DataUsageBarPoint("Wk 3", "第2コマ", 2900f, 710f),
+            DataUsageBarPoint("Wk 4", "第1コマ", (5100f + (currentSessionDlMb * 2).toFloat()), 1400f)
         )
     }
 
     val monthlyData = remember(currentSessionDlMb) {
         listOf(
-            DataUsageBarPoint("Feb", 12.5f * 1024, 3.2f * 1024),
-            DataUsageBarPoint("Mar", 18.2f * 1024, 4.1f * 1024),
-            DataUsageBarPoint("Apr", 15.0f * 1024, 3.8f * 1024),
-            DataUsageBarPoint("May", 22.4f * 1024, 5.6f * 1024),
-            DataUsageBarPoint("Jun", 19.8f * 1024, 4.9f * 1024),
-            DataUsageBarPoint("Jul", (24.1f * 1024 + currentSessionDlMb.toFloat()), 6.2f * 1024)
+            DataUsageBarPoint("Feb", "第6コマ", 12.5f * 1024, 3.2f * 1024),
+            DataUsageBarPoint("Mar", "第5コマ", 18.2f * 1024, 4.1f * 1024),
+            DataUsageBarPoint("Apr", "第4コマ", 15.0f * 1024, 3.8f * 1024),
+            DataUsageBarPoint("May", "第3コマ", 22.4f * 1024, 5.6f * 1024),
+            DataUsageBarPoint("Jun", "第2コマ", 19.8f * 1024, 4.9f * 1024),
+            DataUsageBarPoint("Jul", "第1コマ", (24.1f * 1024 + currentSessionDlMb.toFloat()), 6.2f * 1024)
         )
     }
 
@@ -119,24 +112,25 @@ fun DataUsageGraphCard(
         UsageTimeframe.MONTHLY -> monthlyData
     }
 
-    var selectedBarIndex by remember(selectedTimeframe) { mutableIntStateOf(activePoints.lastIndex) }
-    val selectedPoint = activePoints.getOrElse(selectedBarIndex) { activePoints.last() }
+    // Manga Reading Order: Right to Left sequence
+    val rtlActivePoints = remember(activePoints) { activePoints.reversed() }
+
+    var selectedBarIndex by remember(selectedTimeframe) { mutableIntStateOf(0) } // Default to newest (Rightmost / First in RTL)
+    val selectedPoint = rtlActivePoints.getOrElse(selectedBarIndex) { rtlActivePoints.first() }
 
     val totalPeriodDlMb = activePoints.sumOf { it.downloadMb.toDouble() }
     val totalPeriodUlMb = activePoints.sumOf { it.uploadMb.toDouble() }
     val maxBarMb = (activePoints.maxOfOrNull { it.totalMb } ?: 100f).coerceAtLeast(10f)
 
-    Card(
-        colors = CardDefaults.cardColors(containerColor = DarkSurface),
-        shape = RoundedCornerShape(28.dp),
+    MangaPanel(
+        screentoneDensity = MangaTokens.ScreentoneLight,
+        paperGrainEnabled = effectsEnabled,
+        handDrawnBordersEnabled = effectsEnabled,
         modifier = modifier
             .fillMaxWidth()
-            .border(1.dp, CardBorder, RoundedCornerShape(28.dp))
             .testTag("data_usage_graph_card")
     ) {
-        Column(
-            modifier = Modifier.padding(18.dp)
-        ) {
+        Column {
             // Header & Timeframe Tabs
             Row(
                 modifier = Modifier.fillMaxWidth(),
@@ -148,263 +142,250 @@ fun DataUsageGraphCard(
                         contentAlignment = Alignment.Center,
                         modifier = Modifier
                             .size(36.dp)
-                            .clip(CircleShape)
-                            .background(DarkSurfaceVariant)
+                            .background(InkBlack)
                     ) {
                         Icon(
                             imageVector = Icons.Default.DataUsage,
                             contentDescription = "Data Usage",
-                            tint = NeonCyan,
+                            tint = PaperSurface,
                             modifier = Modifier.size(20.dp)
                         )
                     }
                     Spacer(modifier = Modifier.width(10.dp))
                     Column {
                         Text(
-                            text = "DATA USAGE STATS",
-                            color = TextMuted,
-                            fontSize = 10.sp,
-                            fontWeight = FontWeight.Bold,
-                            letterSpacing = 1.sp
+                            text = "HISTORICAL PANELS [右開きコマ sequence]",
+                            color = InkBlack,
+                            fontSize = 11.sp,
+                            fontWeight = FontWeight.Black,
+                            letterSpacing = 0.5.sp
                         )
                         Text(
-                            text = "Real-Time Consumption",
-                            color = TextPrimary,
-                            fontSize = 14.sp,
+                            text = "Manga Reading Order: Right → Left",
+                            color = InkDark,
+                            fontSize = 11.sp,
                             fontWeight = FontWeight.Bold
                         )
                     }
                 }
 
-                // Timeframe Selector Chips
+                // Timeframe Selector Sharp Tabs
                 Row(
                     modifier = Modifier
-                        .clip(RoundedCornerShape(20.dp))
-                        .background(DarkSurfaceVariant)
-                        .padding(3.dp),
-                    horizontalArrangement = Arrangement.spacedBy(2.dp)
+                        .border(MangaTokens.ContourMedium, InkBlack, RoundedCornerShape(0.dp))
+                        .background(PaperSurface),
+                    horizontalArrangement = Arrangement.spacedBy(0.dp)
                 ) {
                     UsageTimeframe.entries.forEach { tf ->
                         val isSelected = selectedTimeframe == tf
                         Box(
                             contentAlignment = Alignment.Center,
                             modifier = Modifier
-                                .clip(RoundedCornerShape(16.dp))
-                                .background(if (isSelected) NeonCyan else Color.Transparent)
+                                .background(if (isSelected) InkBlack else PaperSurface)
                                 .clickable { selectedTimeframe = tf }
-                                .padding(horizontal = 10.dp, vertical = 4.dp)
+                                .padding(horizontal = 8.dp, vertical = 5.dp)
                         ) {
                             Text(
-                                text = tf.label,
-                                color = if (isSelected) Color(0xFF381E72) else TextSecondary,
-                                fontSize = 11.sp,
-                                fontWeight = FontWeight.Bold
+                                text = tf.label.uppercase(),
+                                color = if (isSelected) PaperSurface else InkBlack,
+                                fontSize = 10.sp,
+                                fontWeight = FontWeight.Black,
+                                fontFamily = FontFamily.Monospace
                             )
                         }
                     }
                 }
             }
 
-            Spacer(modifier = Modifier.height(16.dp))
+            Spacer(modifier = Modifier.height(12.dp))
 
             // Total Usage Metrics Row
             Row(
                 modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.spacedBy(12.dp)
+                horizontalArrangement = Arrangement.spacedBy(10.dp)
             ) {
                 UsageStatBox(
                     title = "Total Download",
                     valueFormatted = formatMbOrGb(totalPeriodDlMb),
                     icon = Icons.Default.Download,
-                    color = NeonCyan,
                     modifier = Modifier.weight(1f)
                 )
                 UsageStatBox(
                     title = "Total Upload",
                     valueFormatted = formatMbOrGb(totalPeriodUlMb),
                     icon = Icons.Default.Upload,
-                    color = EmeraldGreen,
                     modifier = Modifier.weight(1f)
                 )
             }
 
-            Spacer(modifier = Modifier.height(16.dp))
+            Spacer(modifier = Modifier.height(12.dp))
 
-            // Active Highlight Tooltip Banner
+            // Right-to-Left (RTL) Manga Panel Sequence Carousel
+            Text(
+                text = "MANGA PANEL SEQUENCE (LATEST ON RIGHT [新コマ])",
+                color = InkMuted,
+                fontSize = 9.sp,
+                fontWeight = FontWeight.Black,
+                letterSpacing = 0.5.sp
+            )
+            Spacer(modifier = Modifier.height(4.dp))
+
+            LazyRow(
+                horizontalArrangement = Arrangement.spacedBy(8.dp),
+                modifier = Modifier.fillMaxWidth()
+            ) {
+                itemsIndexed(rtlActivePoints) { idx, pt ->
+                    val isSelected = idx == selectedBarIndex
+                    val dlHeightRatio = (pt.downloadMb / maxBarMb).coerceIn(0.08f, 1f)
+                    val ulHeightRatio = (pt.uploadMb / maxBarMb).coerceIn(0.08f, 1f)
+
+                    MangaHistoryPanelCard(
+                        panelNumberLabel = pt.panelTitle,
+                        timeLabel = pt.label,
+                        downloadMb = pt.downloadMb.toDouble(),
+                        uploadMb = pt.uploadMb.toDouble(),
+                        dlHeightRatio = dlHeightRatio,
+                        ulHeightRatio = ulHeightRatio,
+                        isSelected = isSelected,
+                        effectsEnabled = effectsEnabled,
+                        onClick = { selectedBarIndex = idx }
+                    )
+                }
+            }
+
+            Spacer(modifier = Modifier.height(12.dp))
+
+            // Selected Panel Highlight Technical Telemetry
             Row(
                 verticalAlignment = Alignment.CenterVertically,
                 horizontalArrangement = Arrangement.SpaceBetween,
                 modifier = Modifier
                     .fillMaxWidth()
-                    .clip(RoundedCornerShape(14.dp))
-                    .background(Color(0xFF1D1F23))
-                    .border(1.dp, CardBorder, RoundedCornerShape(14.dp))
-                    .padding(horizontal = 12.dp, vertical = 8.dp)
+                    .background(PaperSurface)
+                    .border(MangaTokens.Hairline, InkBlack, RoundedCornerShape(0.dp))
+                    .padding(horizontal = 10.dp, vertical = 6.dp)
             ) {
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     Icon(
                         imageVector = Icons.Default.BarChart,
-                        contentDescription = "Highlight",
-                        tint = ElectricPurple,
+                        contentDescription = "Selected",
+                        tint = SpotRed,
                         modifier = Modifier.size(16.dp)
                     )
                     Spacer(modifier = Modifier.width(6.dp))
                     Text(
-                        text = "Selected (${selectedPoint.label}):",
-                        color = TextSecondary,
-                        fontSize = 12.sp,
-                        fontWeight = FontWeight.Medium
+                        text = "${selectedPoint.panelTitle} (${selectedPoint.label}):",
+                        color = InkBlack,
+                        fontSize = 11.sp,
+                        fontWeight = FontWeight.Bold
                     )
                 }
 
                 Text(
                     text = "${formatMbOrGb(selectedPoint.totalMb.toDouble())} (${formatMbOrGb(selectedPoint.downloadMb.toDouble())} ↓ / ${formatMbOrGb(selectedPoint.uploadMb.toDouble())} ↑)",
-                    color = NeonCyan,
-                    fontSize = 12.sp,
-                    fontWeight = FontWeight.Bold
+                    color = SpotRed,
+                    fontSize = 11.sp,
+                    fontWeight = FontWeight.Black,
+                    fontFamily = FontFamily.Monospace
                 )
             }
+        }
+    }
+}
 
-            Spacer(modifier = Modifier.height(14.dp))
-
-            // Canvas Interactive Bar Chart
-            Box(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .height(150.dp)
-                    .clip(RoundedCornerShape(16.dp))
-                    .background(Color(0xFF15171A))
-                    .border(1.dp, CardBorder, RoundedCornerShape(16.dp))
-                    .padding(12.dp)
-            ) {
-                Canvas(
-                    modifier = Modifier
-                        .fillMaxSize()
-                        .pointerInput(activePoints) {
-                            detectTapGestures { offset ->
-                                val barWidth = size.width / activePoints.size
-                                val index = (offset.x / barWidth).toInt().coerceIn(0, activePoints.lastIndex)
-                                selectedBarIndex = index
-                            }
-                        }
-                ) {
-                    val widthPx = size.width
-                    val heightPx = size.height
-                    val barCount = activePoints.size
-                    val spacing = widthPx * 0.08f / barCount
-                    val barWidth = (widthPx - spacing * (barCount + 1)) / barCount
-
-                    // Draw baseline background grid lines
-                    val gridLines = 3
-                    for (i in 1..gridLines) {
-                        val y = heightPx * (i.toFloat() / (gridLines + 1))
-                        drawLine(
-                            color = Color(0xFF2A2D32),
-                            start = Offset(0f, y),
-                            end = Offset(widthPx, y),
-                            strokeWidth = 1.dp.toPx()
-                        )
-                    }
-
-                    // Draw Bars
-                    activePoints.forEachIndexed { index, point ->
-                        val x = spacing + index * (barWidth + spacing)
-                        val totalHeight = (point.totalMb / maxBarMb) * (heightPx - 30f)
-                        val dlHeight = (point.downloadMb / maxBarMb) * (heightPx - 30f)
-                        val ulHeight = (point.uploadMb / maxBarMb) * (heightPx - 30f)
-
-                        val topY = heightPx - 20f - totalHeight
-                        val isSelected = index == selectedBarIndex
-
-                        // Download Bar (Cyan gradient)
-                        drawRoundRect(
-                            brush = Brush.verticalGradient(
-                                colors = if (isSelected)
-                                    listOf(NeonCyan, Color(0xFF8000FF))
-                                else
-                                    listOf(NeonCyan.copy(alpha = 0.7f), DarkSurfaceVariant)
-                            ),
-                            topLeft = Offset(x, topY),
-                            size = Size(barWidth, totalHeight),
-                            cornerRadius = CornerRadius(8f, 8f)
-                        )
-
-                        // Upload Overlay Segment on Top (Emerald green)
-                        if (ulHeight > 0) {
-                            drawRoundRect(
-                                color = if (isSelected) EmeraldGreen else EmeraldGreen.copy(alpha = 0.7f),
-                                topLeft = Offset(x, topY),
-                                size = Size(barWidth, ulHeight.coerceAtMost(totalHeight)),
-                                cornerRadius = CornerRadius(8f, 8f)
-                            )
-                        }
-
-                        // Selected indicator glow top line
-                        if (isSelected) {
-                            drawCircle(
-                                color = Color.White,
-                                radius = 4.dp.toPx(),
-                                center = Offset(x + barWidth / 2f, topY)
-                            )
-                        }
-                    }
-                }
-            }
-
-            Spacer(modifier = Modifier.height(8.dp))
-
-            // Chart X-Axis Labels
+@Composable
+private fun MangaHistoryPanelCard(
+    panelNumberLabel: String,
+    timeLabel: String,
+    downloadMb: Double,
+    uploadMb: Double,
+    dlHeightRatio: Float,
+    ulHeightRatio: Float,
+    isSelected: Boolean,
+    effectsEnabled: Boolean,
+    onClick: () -> Unit
+) {
+    Box(
+        modifier = Modifier
+            .width(85.dp)
+            .height(125.dp)
+            .background(if (isSelected) SpotRed.copy(alpha = 0.1f) else PaperSurface)
+            .border(
+                width = if (isSelected) MangaTokens.ContourThick else MangaTokens.ContourMedium,
+                color = if (isSelected) SpotRed else InkBlack,
+                shape = RoundedCornerShape(0.dp)
+            )
+            .clickable(onClick = onClick)
+            .padding(6.dp)
+    ) {
+        Column(
+            modifier = Modifier.fillMaxSize(),
+            horizontalAlignment = Alignment.CenterHorizontally,
+            verticalArrangement = Arrangement.SpaceBetween
+        ) {
             Row(
-                modifier = Modifier.fillMaxWidth().padding(horizontal = 12.dp),
-                horizontalArrangement = Arrangement.SpaceBetween
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.SpaceBetween,
+                verticalAlignment = Alignment.CenterVertically
             ) {
-                activePoints.forEachIndexed { index, point ->
-                    val isSelected = index == selectedBarIndex
-                    Text(
-                        text = point.label,
-                        color = if (isSelected) NeonCyan else TextMuted,
-                        fontSize = 11.sp,
-                        fontWeight = if (isSelected) FontWeight.Bold else FontWeight.Normal,
-                        modifier = Modifier.clickable { selectedBarIndex = index }
-                    )
-                }
-            }
-
-            Spacer(modifier = Modifier.height(14.dp))
-
-            // Protocol Transfer Breakdown Bar
-            Column {
                 Text(
-                    text = "PROTOCOL USAGE BREAKDOWN",
-                    color = TextMuted,
-                    fontSize = 10.sp,
-                    fontWeight = FontWeight.Bold,
-                    letterSpacing = 1.sp
+                    text = panelNumberLabel,
+                    color = if (isSelected) SpotRed else InkMuted,
+                    fontSize = 9.sp,
+                    fontWeight = FontWeight.Black,
+                    fontFamily = FontFamily.Monospace
                 )
-                Spacer(modifier = Modifier.height(6.dp))
-                Row(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .height(8.dp)
-                        .clip(CircleShape)
-                        .background(DarkSurfaceVariant)
-                ) {
-                    Box(modifier = Modifier.weight(0.48f).fillMaxSize().background(NeonCyan))
-                    Box(modifier = Modifier.weight(0.30f).fillMaxSize().background(EmeraldGreen))
-                    Box(modifier = Modifier.weight(0.14f).fillMaxSize().background(ElectricPurple))
-                    Box(modifier = Modifier.weight(0.08f).fillMaxSize().background(Color(0xFFFFB74D)))
+                Text(
+                    text = timeLabel,
+                    color = InkBlack,
+                    fontSize = 10.sp,
+                    fontWeight = FontWeight.Black
+                )
+            }
+
+            // Visual Dotted vs Hatched Screentone Bars
+            Canvas(modifier = Modifier.fillMaxWidth().height(65.dp)) {
+                val w = size.width
+                val h = size.height
+
+                val barW = w * 0.38f
+                val dlBarH = h * dlHeightRatio
+                val ulBarH = h * ulHeightRatio
+
+                // Download Bar (DOTTED SCREEN)
+                val dlTopY = h - dlBarH
+                drawRect(color = InkBlack, topLeft = Offset(2f, dlTopY), size = Size(barW, dlBarH))
+                // White inner dots on download bar
+                var dotY = dlTopY + 4f
+                while (dotY < h - 2f) {
+                    drawCircle(color = PaperSurface, radius = 1.2f, center = Offset(2f + barW / 2f, dotY))
+                    dotY += 6f
                 }
-                Spacer(modifier = Modifier.height(6.dp))
-                Row(
-                    modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.SpaceBetween
-                ) {
-                    ProtocolLegendItem("VLESS (48%)", NeonCyan)
-                    ProtocolLegendItem("VMess (30%)", EmeraldGreen)
-                    ProtocolLegendItem("Trojan (14%)", ElectricPurple)
-                    ProtocolLegendItem("SS (8%)", Color(0xFFFFB74D))
+
+                // Upload Bar (HATCHED SCREEN)
+                val ulX = w - barW - 2f
+                val ulTopY = h - ulBarH
+                drawRect(color = SpotRed, topLeft = Offset(ulX, ulTopY), size = Size(barW, ulBarH))
+                // Diagonal hatch lines
+                var hatchY = ulTopY
+                while (hatchY < h) {
+                    drawLine(
+                        color = PaperSurface,
+                        start = Offset(ulX, hatchY),
+                        end = Offset(ulX + barW, hatchY + 4f),
+                        strokeWidth = 1.2f
+                    )
+                    hatchY += 5f
                 }
             }
+
+            Text(
+                text = formatMbOrGb(downloadMb + uploadMb),
+                color = if (isSelected) SpotRed else InkBlack,
+                fontSize = 9.sp,
+                fontWeight = FontWeight.Black,
+                fontFamily = FontFamily.Monospace
+            )
         }
     }
 }
@@ -414,63 +395,45 @@ private fun UsageStatBox(
     title: String,
     valueFormatted: String,
     icon: androidx.compose.ui.graphics.vector.ImageVector,
-    color: Color,
     modifier: Modifier = Modifier
 ) {
     Box(
         modifier = modifier
-            .clip(RoundedCornerShape(16.dp))
-            .background(DarkSurfaceVariant)
-            .padding(12.dp)
+            .background(PaperSurface)
+            .border(MangaTokens.ContourMedium, InkBlack, RoundedCornerShape(0.dp))
+            .padding(10.dp)
     ) {
         Row(verticalAlignment = Alignment.CenterVertically) {
             Box(
                 contentAlignment = Alignment.Center,
                 modifier = Modifier
-                    .size(32.dp)
-                    .clip(CircleShape)
-                    .background(color.copy(alpha = 0.2f))
+                    .size(30.dp)
+                    .background(InkBlack)
             ) {
                 Icon(
                     imageVector = icon,
                     contentDescription = title,
-                    tint = color,
+                    tint = PaperSurface,
                     modifier = Modifier.size(16.dp)
                 )
             }
-            Spacer(modifier = Modifier.width(10.dp))
+            Spacer(modifier = Modifier.width(8.dp))
             Column {
                 Text(
                     text = title,
-                    color = TextSecondary,
-                    fontSize = 11.sp
+                    color = InkMuted,
+                    fontSize = 10.sp,
+                    fontWeight = FontWeight.Bold
                 )
                 Text(
                     text = valueFormatted,
-                    color = TextPrimary,
-                    fontSize = 14.sp,
-                    fontWeight = FontWeight.Bold
+                    color = InkBlack,
+                    fontSize = 13.sp,
+                    fontWeight = FontWeight.Black,
+                    fontFamily = FontFamily.Monospace
                 )
             }
         }
-    }
-}
-
-@Composable
-private fun ProtocolLegendItem(label: String, color: Color) {
-    Row(verticalAlignment = Alignment.CenterVertically) {
-        Box(
-            modifier = Modifier
-                .size(8.dp)
-                .clip(CircleShape)
-                .background(color)
-        )
-        Spacer(modifier = Modifier.width(4.dp))
-        Text(
-            text = label,
-            color = TextSecondary,
-            fontSize = 10.sp
-        )
     }
 }
 

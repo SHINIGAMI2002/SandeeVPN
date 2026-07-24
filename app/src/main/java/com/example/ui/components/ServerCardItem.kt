@@ -13,40 +13,32 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.CheckCircle
 import androidx.compose.material.icons.filled.Delete
 import androidx.compose.material.icons.filled.QrCode2
 import androidx.compose.material.icons.filled.Speed
-import androidx.compose.material3.Card
-import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.example.data.model.V2RayServer
-import com.example.ui.theme.CardBorder
-import com.example.ui.theme.DarkSurface
-import com.example.ui.theme.DarkSurfaceVariant
-import com.example.ui.theme.ElectricPurple
-import com.example.ui.theme.EmeraldGreen
-import com.example.ui.theme.NeonCyan
-import com.example.ui.theme.TextMuted
-import com.example.ui.theme.TextPrimary
-import com.example.ui.theme.TextSecondary
-import com.example.ui.theme.WarningCoral
-import com.example.ui.theme.WarningOrange
+import com.example.ui.theme.InkBlack
+import com.example.ui.theme.InkDark
+import com.example.ui.theme.InkMuted
+import com.example.ui.theme.MangaTokens
+import com.example.ui.theme.PaperSurface
+import com.example.ui.theme.SpotRed
 
 @Composable
 fun ServerCardItem(
@@ -58,37 +50,40 @@ fun ServerCardItem(
     onDelete: () -> Unit,
     modifier: Modifier = Modifier
 ) {
-    val borderColor = if (isSelected) NeonCyan else CardBorder
-    val containerColor = if (isSelected) Color(0xFF381E72).copy(alpha = 0.25f) else DarkSurface
+    val borderColor = if (isSelected) SpotRed else InkBlack
+    val borderWidth = if (isSelected) MangaTokens.ContourThick + 1.dp else MangaTokens.ContourMedium
 
-    Card(
-        colors = CardDefaults.cardColors(containerColor = containerColor),
-        shape = RoundedCornerShape(24.dp),
+    Box(
         modifier = modifier
             .fillMaxWidth()
-            .border(if (isSelected) 1.5.dp else 1.dp, borderColor, RoundedCornerShape(24.dp))
+            .background(PaperSurface)
+            .border(borderWidth, borderColor, RoundedCornerShape(0.dp))
+            .screentoneBackground(
+                density = if (isSelected) MangaTokens.ScreentoneLight else 0f,
+                dotColor = SpotRed.copy(alpha = 0.2f)
+            )
             .clickable(onClick = onSelect)
+            .padding(12.dp)
             .testTag("server_card_${server.id}")
     ) {
         Row(
             verticalAlignment = Alignment.CenterVertically,
-            modifier = Modifier.padding(14.dp)
+            modifier = Modifier.fillMaxWidth()
         ) {
             // Flag Emoji Container
             Box(
                 contentAlignment = Alignment.Center,
                 modifier = Modifier
-                    .size(42.dp)
-                    .clip(CircleShape)
-                    .background(DarkSurfaceVariant)
+                    .size(38.dp)
+                    .background(InkBlack)
             ) {
                 Text(
                     text = server.flagEmoji,
-                    fontSize = 22.sp
+                    fontSize = 20.sp
                 )
             }
 
-            Spacer(modifier = Modifier.width(12.dp))
+            Spacer(modifier = Modifier.width(10.dp))
 
             // Server Title & Info
             Column(
@@ -99,9 +94,9 @@ fun ServerCardItem(
                 ) {
                     Text(
                         text = server.name,
-                        color = TextPrimary,
-                        fontSize = 15.sp,
-                        fontWeight = FontWeight.Bold,
+                        color = if (isSelected) SpotRed else InkBlack,
+                        fontSize = 14.sp,
+                        fontWeight = FontWeight.Black,
                         maxLines = 1,
                         overflow = TextOverflow.Ellipsis,
                         modifier = Modifier.weight(1f, fill = false)
@@ -112,13 +107,13 @@ fun ServerCardItem(
                         Icon(
                             imageVector = Icons.Default.CheckCircle,
                             contentDescription = "Selected",
-                            tint = NeonCyan,
+                            tint = SpotRed,
                             modifier = Modifier.size(16.dp)
                         )
                     }
                 }
 
-                Spacer(modifier = Modifier.height(3.dp))
+                Spacer(modifier = Modifier.height(2.dp))
 
                 Row(
                     verticalAlignment = Alignment.CenterVertically,
@@ -127,23 +122,24 @@ fun ServerCardItem(
                     // Protocol Tag
                     Box(
                         modifier = Modifier
-                            .clip(RoundedCornerShape(4.dp))
-                            .background(getProtocolColor(server.protocol).copy(alpha = 0.2f))
-                            .padding(horizontal = 6.dp, vertical = 2.dp)
+                            .background(if (isSelected) SpotRed else InkBlack)
+                            .padding(horizontal = 5.dp, vertical = 2.dp)
                     ) {
                         Text(
                             text = server.protocol,
-                            color = getProtocolColor(server.protocol),
-                            fontSize = 10.sp,
-                            fontWeight = FontWeight.ExtraBold
+                            color = PaperSurface,
+                            fontSize = 9.sp,
+                            fontWeight = FontWeight.Black,
+                            fontFamily = FontFamily.Monospace
                         )
                     }
 
                     // Host:Port
                     Text(
                         text = "${server.server}:${server.port}",
-                        color = TextMuted,
-                        fontSize = 11.sp,
+                        color = InkDark,
+                        fontSize = 10.sp,
+                        fontFamily = FontFamily.Monospace,
                         maxLines = 1,
                         overflow = TextOverflow.Ellipsis
                     )
@@ -151,93 +147,68 @@ fun ServerCardItem(
 
                 Spacer(modifier = Modifier.height(4.dp))
 
-                // Real-Time Server Health & Status Metrics Row
+                // Real-Time Health & Status Metrics
                 Row(
                     verticalAlignment = Alignment.CenterVertically,
                     horizontalArrangement = Arrangement.spacedBy(6.dp)
                 ) {
-                    // Health Status Indicator Dot + Label
-                    Row(
-                        verticalAlignment = Alignment.CenterVertically,
-                        modifier = Modifier
-                            .clip(RoundedCornerShape(6.dp))
-                            .background(getHealthColor(server.healthStatus).copy(alpha = 0.15f))
-                            .padding(horizontal = 5.dp, vertical = 2.dp)
-                    ) {
-                        Box(
-                            modifier = Modifier
-                                .size(6.dp)
-                                .clip(CircleShape)
-                                .background(getHealthColor(server.healthStatus))
-                        )
-                        Spacer(modifier = Modifier.width(4.dp))
-                        Text(
-                            text = server.healthStatus,
-                            color = getHealthColor(server.healthStatus),
-                            fontSize = 9.sp,
-                            fontWeight = FontWeight.Bold
-                        )
-                    }
-
-                    // Current Load %
                     Text(
-                        text = "Load: ${server.loadPercent}%",
-                        color = if (server.loadPercent > 70) WarningCoral else TextMuted,
+                        text = "STATUS: ${server.healthStatus.uppercase()}",
+                        color = if (server.healthStatus.lowercase() == "healthy") InkBlack else SpotRed,
                         fontSize = 9.sp,
-                        fontWeight = FontWeight.Medium
+                        fontWeight = FontWeight.Bold,
+                        fontFamily = FontFamily.Monospace
                     )
 
-                    Text(text = "•", color = TextMuted, fontSize = 9.sp)
+                    Text(text = "•", color = InkMuted, fontSize = 9.sp)
 
-                    // Connection Success Rate %
                     Text(
-                        text = "Success: ${server.successRatePercent}%",
-                        color = EmeraldGreen,
+                        text = "LOAD: ${server.loadPercent}%",
+                        color = if (server.loadPercent > 70) SpotRed else InkDark,
                         fontSize = 9.sp,
-                        fontWeight = FontWeight.Medium
+                        fontWeight = FontWeight.Bold,
+                        fontFamily = FontFamily.Monospace
                     )
                 }
             }
 
-            Spacer(modifier = Modifier.width(8.dp))
+            Spacer(modifier = Modifier.width(6.dp))
 
             // Ping Badge
             Box(
                 contentAlignment = Alignment.Center,
                 modifier = Modifier
-                    .clip(RoundedCornerShape(8.dp))
-                    .background(getPingBgColor(server.pingMs))
+                    .background(InkBlack)
                     .clickable(onClick = onPing)
-                    .padding(horizontal = 8.dp, vertical = 5.dp)
+                    .padding(horizontal = 7.dp, vertical = 4.dp)
             ) {
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     Icon(
                         imageVector = Icons.Default.Speed,
                         contentDescription = "Ping",
-                        tint = getPingTextColor(server.pingMs),
+                        tint = PaperSurface,
                         modifier = Modifier.size(12.dp)
                     )
-                    Spacer(modifier = Modifier.width(4.dp))
+                    Spacer(modifier = Modifier.width(3.dp))
                     Text(
                         text = formatPing(server.pingMs),
-                        color = getPingTextColor(server.pingMs),
-                        fontSize = 11.sp,
-                        fontWeight = FontWeight.Bold
+                        color = PaperSurface,
+                        fontSize = 10.sp,
+                        fontWeight = FontWeight.Black,
+                        fontFamily = FontFamily.Monospace
                     )
                 }
             }
 
-            Spacer(modifier = Modifier.width(4.dp))
-
             // QR Code Share
             IconButton(
                 onClick = onShareQr,
-                modifier = Modifier.size(32.dp)
+                modifier = Modifier.size(28.dp)
             ) {
                 Icon(
                     imageVector = Icons.Default.QrCode2,
                     contentDescription = "Share QR Code",
-                    tint = TextSecondary,
+                    tint = InkBlack,
                     modifier = Modifier.size(18.dp)
                 )
             }
@@ -245,12 +216,12 @@ fun ServerCardItem(
             // Delete
             IconButton(
                 onClick = onDelete,
-                modifier = Modifier.size(32.dp)
+                modifier = Modifier.size(28.dp)
             ) {
                 Icon(
                     imageVector = Icons.Default.Delete,
                     contentDescription = "Delete Server",
-                    tint = WarningCoral.copy(alpha = 0.8f),
+                    tint = SpotRed,
                     modifier = Modifier.size(18.dp)
                 )
             }
@@ -258,48 +229,10 @@ fun ServerCardItem(
     }
 }
 
-private fun getHealthColor(status: String): Color {
-    return when (status.lowercase()) {
-        "healthy" -> EmeraldGreen
-        "moderate" -> WarningOrange
-        "high load" -> WarningCoral
-        "offline" -> WarningCoral
-        else -> NeonCyan
-    }
-}
-
-private fun getProtocolColor(protocol: String): Color {
-    return when (protocol.uppercase()) {
-        "VLESS" -> EmeraldGreen
-        "VMESS" -> NeonCyan
-        "TROJAN" -> ElectricPurple
-        "SHADOWSOCKS" -> WarningOrange
-        else -> NeonCyan
-    }
-}
-
 private fun formatPing(pingMs: Long): String {
     return when {
         pingMs > 0 -> "${pingMs}ms"
-        pingMs == -2L -> "Timeout"
+        pingMs == -2L -> "Time"
         else -> "Test"
-    }
-}
-
-private fun getPingBgColor(pingMs: Long): Color {
-    return when {
-        pingMs in 1..99 -> EmeraldGreen.copy(alpha = 0.15f)
-        pingMs in 100..250 -> WarningOrange.copy(alpha = 0.15f)
-        pingMs > 250 || pingMs == -2L -> WarningCoral.copy(alpha = 0.15f)
-        else -> DarkSurfaceVariant
-    }
-}
-
-private fun getPingTextColor(pingMs: Long): Color {
-    return when {
-        pingMs in 1..99 -> EmeraldGreen
-        pingMs in 100..250 -> WarningOrange
-        pingMs > 250 || pingMs == -2L -> WarningCoral
-        else -> TextSecondary
     }
 }

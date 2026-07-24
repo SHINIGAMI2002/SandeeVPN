@@ -1,6 +1,5 @@
 package com.example.ui.dialogs
 
-import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -23,10 +22,6 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Info
 import androidx.compose.material.icons.filled.Warning
-import androidx.compose.material3.Button
-import androidx.compose.material3.ButtonDefaults
-import androidx.compose.material3.Card
-import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.Icon
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.OutlinedTextFieldDefaults
@@ -41,24 +36,23 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clip
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.compose.ui.window.Dialog
 import com.example.data.model.V2RayServer
-import com.example.ui.theme.CardBorder
-import com.example.ui.theme.DarkBackground
-import com.example.ui.theme.DarkSurface
-import com.example.ui.theme.EmeraldGreen
-import com.example.ui.theme.NeonCyan
-import com.example.ui.theme.TextMuted
-import com.example.ui.theme.TextPrimary
-import com.example.ui.theme.TextSecondary
-import com.example.ui.theme.WarningCoral
+import com.example.ui.components.MangaBadge
+import com.example.ui.components.MangaButton
+import com.example.ui.components.MangaPanel
+import com.example.ui.theme.InkBlack
+import com.example.ui.theme.InkDark
+import com.example.ui.theme.InkMuted
+import com.example.ui.theme.MangaTokens
+import com.example.ui.theme.PaperSurface
+import com.example.ui.theme.SpotRed
 import com.example.util.V2RayUriParser
 
 @Composable
@@ -110,17 +104,14 @@ fun ManualServerDialog(
     }
 
     Dialog(onDismissRequest = onDismiss) {
-        Card(
-            colors = CardDefaults.cardColors(containerColor = DarkSurface),
-            shape = RoundedCornerShape(28.dp),
+        MangaPanel(
+            screentoneDensity = 0f,
             modifier = Modifier
                 .fillMaxWidth()
-                .border(1.dp, CardBorder, RoundedCornerShape(28.dp))
                 .testTag("manual_server_dialog")
         ) {
             Column(
                 modifier = Modifier
-                    .padding(20.dp)
                     .verticalScroll(rememberScrollState())
             ) {
                 Row(
@@ -129,50 +120,47 @@ fun ManualServerDialog(
                     modifier = Modifier.fillMaxWidth()
                 ) {
                     Text(
-                        text = if (serverToEdit == null) "ADD MANUAL V2RAY NODE" else "EDIT V2RAY NODE",
-                        color = NeonCyan,
+                        text = if (serverToEdit == null) "ADD NODE [手動設定]" else "EDIT NODE [設定編集]",
+                        color = InkBlack,
                         fontSize = 15.sp,
-                        fontWeight = FontWeight.Bold,
-                        letterSpacing = 1.sp
+                        fontWeight = FontWeight.Black,
+                        letterSpacing = 0.5.sp
                     )
 
-                    Box(
-                        modifier = Modifier
-                            .clip(RoundedCornerShape(8.dp))
-                            .background(DarkBackground)
-                            .padding(horizontal = 8.dp, vertical = 4.dp)
-                    ) {
-                        Text(
-                            text = if (isFormValid) "Config Valid" else "Incomplete",
-                            color = if (isFormValid) EmeraldGreen else WarningCoral,
-                            fontSize = 10.sp,
-                            fontWeight = FontWeight.Bold
-                        )
-                    }
+                    MangaBadge(
+                        text = if (isFormValid) "CONFIG VALID" else "INCOMPLETE",
+                        isActive = isFormValid
+                    )
                 }
 
-                Spacer(modifier = Modifier.height(14.dp))
+                Spacer(modifier = Modifier.height(12.dp))
 
                 // Protocol Selector
-                Text("PROTOCOL TYPE", color = TextMuted, fontSize = 10.sp, fontWeight = FontWeight.Bold)
+                Text("PROTOCOL TYPE [プロトコル]", color = InkBlack, fontSize = 10.sp, fontWeight = FontWeight.Black)
                 Spacer(modifier = Modifier.height(4.dp))
-                LazyRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                LazyRow(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                     items(protocols) { proto ->
                         val isSel = selectedProtocol.equals(proto, ignoreCase = true)
                         Box(
                             modifier = Modifier
-                                .clip(RoundedCornerShape(10.dp))
-                                .background(if (isSel) NeonCyan else DarkBackground)
+                                .background(if (isSel) InkBlack else PaperSurface)
+                                .border(MangaTokens.Hairline, InkBlack, RoundedCornerShape(0.dp))
                                 .clickable { selectedProtocol = proto }
-                                .padding(horizontal = 14.dp, vertical = 7.dp)
+                                .padding(horizontal = 10.dp, vertical = 5.dp)
                         ) {
-                            Text(text = proto, color = if (isSel) Color(0xFF381E72) else TextSecondary, fontSize = 12.sp, fontWeight = FontWeight.Bold)
+                            Text(
+                                text = proto,
+                                color = if (isSel) PaperSurface else InkBlack,
+                                fontSize = 11.sp,
+                                fontWeight = FontWeight.Black,
+                                fontFamily = FontFamily.Monospace
+                            )
                         }
                     }
                 }
-                SettingExplanation("VLESS & VMess are standard V2Ray proxy protocols. Trojan disguises as HTTPS web traffic.")
+                SettingExplanation("VLESS/VMess are core V2Ray protocols. Trojan disguises as standard HTTPS web traffic.")
 
-                Spacer(modifier = Modifier.height(12.dp))
+                Spacer(modifier = Modifier.height(10.dp))
 
                 // Node Name
                 FormTextField(
@@ -183,10 +171,10 @@ fun ManualServerDialog(
                     explanation = "A descriptive title for identifying this server in your list."
                 )
 
-                Spacer(modifier = Modifier.height(10.dp))
+                Spacer(modifier = Modifier.height(8.dp))
 
                 // Host & Port Row
-                Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                     FormTextField(
                         label = "Server Address *",
                         value = serverHost,
@@ -210,7 +198,7 @@ fun ManualServerDialog(
                     )
                 }
 
-                Spacer(modifier = Modifier.height(10.dp))
+                Spacer(modifier = Modifier.height(8.dp))
 
                 // UUID / Password
                 FormTextField(
@@ -224,7 +212,7 @@ fun ManualServerDialog(
                 )
 
                 if (selectedProtocol == "VMess") {
-                    Spacer(modifier = Modifier.height(10.dp))
+                    Spacer(modifier = Modifier.height(8.dp))
                     FormTextField(
                         label = "Alter ID",
                         value = alterIdText,
@@ -237,49 +225,61 @@ fun ManualServerDialog(
                     )
                 }
 
-                Spacer(modifier = Modifier.height(12.dp))
+                Spacer(modifier = Modifier.height(10.dp))
 
                 // Security Protocol Ciphers
-                Text("SECURITY PROTOCOL (CIPHER)", color = TextMuted, fontSize = 10.sp, fontWeight = FontWeight.Bold)
+                Text("SECURITY PROTOCOL (CIPHER)", color = InkBlack, fontSize = 10.sp, fontWeight = FontWeight.Black)
                 Spacer(modifier = Modifier.height(4.dp))
-                LazyRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                LazyRow(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                     items(securityProtocols) { sec ->
                         val isSel = selectedSecurity.equals(sec, ignoreCase = true)
                         Box(
                             modifier = Modifier
-                                .clip(RoundedCornerShape(8.dp))
-                                .background(if (isSel) NeonCyan else DarkBackground)
+                                .background(if (isSel) InkBlack else PaperSurface)
+                                .border(MangaTokens.Hairline, InkBlack, RoundedCornerShape(0.dp))
                                 .clickable { selectedSecurity = sec }
-                                .padding(horizontal = 10.dp, vertical = 6.dp)
+                                .padding(horizontal = 8.dp, vertical = 4.dp)
                         ) {
-                            Text(text = sec, color = if (isSel) Color(0xFF381E72) else TextSecondary, fontSize = 11.sp, fontWeight = FontWeight.Bold)
+                            Text(
+                                text = sec,
+                                color = if (isSel) PaperSurface else InkBlack,
+                                fontSize = 10.sp,
+                                fontWeight = FontWeight.Black,
+                                fontFamily = FontFamily.Monospace
+                            )
                         }
                     }
                 }
                 SettingExplanation("Encryption cipher algorithm used for obfuscating payload packet streams.")
 
-                Spacer(modifier = Modifier.height(12.dp))
+                Spacer(modifier = Modifier.height(10.dp))
 
                 // Transport Network
-                Text("NETWORK TRANSPORT TYPE", color = TextMuted, fontSize = 10.sp, fontWeight = FontWeight.Bold)
+                Text("NETWORK TRANSPORT TYPE", color = InkBlack, fontSize = 10.sp, fontWeight = FontWeight.Black)
                 Spacer(modifier = Modifier.height(4.dp))
-                LazyRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                LazyRow(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                     items(networks) { net ->
                         val isSel = network.equals(net, ignoreCase = true)
                         Box(
                             modifier = Modifier
-                                .clip(RoundedCornerShape(8.dp))
-                                .background(if (isSel) EmeraldGreen else DarkBackground)
+                                .background(if (isSel) SpotRed else PaperSurface)
+                                .border(MangaTokens.Hairline, InkBlack, RoundedCornerShape(0.dp))
                                 .clickable { network = net }
-                                .padding(horizontal = 12.dp, vertical = 6.dp)
+                                .padding(horizontal = 10.dp, vertical = 4.dp)
                         ) {
-                            Text(text = net.uppercase(), color = if (isSel) DarkBackground else TextSecondary, fontSize = 11.sp, fontWeight = FontWeight.Bold)
+                            Text(
+                                text = net.uppercase(),
+                                color = if (isSel) PaperSurface else InkBlack,
+                                fontSize = 10.sp,
+                                fontWeight = FontWeight.Black,
+                                fontFamily = FontFamily.Monospace
+                            )
                         }
                     }
                 }
                 SettingExplanation("Transport layer: WebSocket (ws) allows CDN proxying; gRPC offers high multiplex speed.")
 
-                Spacer(modifier = Modifier.height(10.dp))
+                Spacer(modifier = Modifier.height(8.dp))
 
                 // Path & SNI
                 FormTextField(
@@ -290,7 +290,7 @@ fun ManualServerDialog(
                     explanation = "HTTP request path used during WebSocket or gRPC transport handshake."
                 )
 
-                Spacer(modifier = Modifier.height(10.dp))
+                Spacer(modifier = Modifier.height(8.dp))
 
                 FormTextField(
                     label = "SNI Host (Server Name Indication)",
@@ -300,7 +300,7 @@ fun ManualServerDialog(
                     explanation = "Camouflaged domain sent during TLS handshake to disguise traffic."
                 )
 
-                Spacer(modifier = Modifier.height(12.dp))
+                Spacer(modifier = Modifier.height(10.dp))
 
                 // TLS Switch
                 Row(
@@ -309,38 +309,36 @@ fun ManualServerDialog(
                     modifier = Modifier.fillMaxWidth()
                 ) {
                     Column(modifier = Modifier.weight(1f)) {
-                        Text("TLS Encryption", color = TextPrimary, fontSize = 13.sp, fontWeight = FontWeight.Bold)
-                        Text("Wraps connection in TLS certificate layer", color = TextMuted, fontSize = 10.sp)
+                        Text("TLS Encryption", color = InkBlack, fontSize = 12.sp, fontWeight = FontWeight.Black)
+                        Text("Wraps connection in TLS certificate layer", color = InkDark, fontSize = 10.sp)
                     }
                     Switch(
                         checked = tlsEnabled,
                         onCheckedChange = { tlsEnabled = it },
                         colors = SwitchDefaults.colors(
-                            checkedThumbColor = DarkBackground,
-                            checkedTrackColor = EmeraldGreen
+                            checkedThumbColor = PaperSurface,
+                            checkedTrackColor = SpotRed,
+                            uncheckedThumbColor = InkMuted,
+                            uncheckedTrackColor = PaperSurface
                         )
                     )
                 }
 
-                Spacer(modifier = Modifier.height(16.dp))
+                Spacer(modifier = Modifier.height(14.dp))
 
                 Row(
                     modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.spacedBy(10.dp)
+                    horizontalArrangement = Arrangement.spacedBy(8.dp)
                 ) {
-                    Button(
+                    MangaButton(
+                        text = "CANCEL [取消]",
                         onClick = onDismiss,
-                        colors = ButtonDefaults.buttonColors(containerColor = DarkBackground),
-                        shape = RoundedCornerShape(16.dp),
-                        modifier = Modifier
-                            .weight(1f)
-                            .height(44.dp)
-                            .border(1.dp, CardBorder, RoundedCornerShape(16.dp))
-                    ) {
-                        Text("Cancel", color = TextSecondary, fontSize = 12.sp)
-                    }
+                        isSecondary = true,
+                        modifier = Modifier.weight(1f)
+                    )
 
-                    Button(
+                    MangaButton(
+                        text = "SAVE NODE [保存]",
                         enabled = isFormValid,
                         onClick = {
                             if (isFormValid) {
@@ -375,17 +373,8 @@ fun ManualServerDialog(
                                 onDismiss()
                             }
                         },
-                        colors = ButtonDefaults.buttonColors(
-                            containerColor = NeonCyan,
-                            disabledContainerColor = NeonCyan.copy(alpha = 0.3f)
-                        ),
-                        shape = RoundedCornerShape(16.dp),
-                        modifier = Modifier
-                            .weight(1f)
-                            .height(44.dp)
-                    ) {
-                        Text("Save Node", color = if (isFormValid) Color(0xFF381E72) else TextMuted, fontSize = 12.sp, fontWeight = FontWeight.Bold)
-                    }
+                        modifier = Modifier.weight(1f)
+                    )
                 }
             }
         }
@@ -394,20 +383,20 @@ fun ManualServerDialog(
 
 @Composable
 private fun SettingExplanation(text: String) {
-    Spacer(modifier = Modifier.height(4.dp))
+    Spacer(modifier = Modifier.height(2.dp))
     Row(verticalAlignment = Alignment.CenterVertically) {
         Icon(
             imageVector = Icons.Default.Info,
             contentDescription = "Info",
-            tint = TextMuted,
+            tint = InkDark,
             modifier = Modifier.size(12.dp)
         )
         Spacer(modifier = Modifier.width(4.dp))
         Text(
             text = text,
-            color = TextMuted,
-            fontSize = 10.sp,
-            lineHeight = 13.sp
+            color = InkDark,
+            fontSize = 9.sp,
+            lineHeight = 12.sp
         )
     }
 }
@@ -425,34 +414,36 @@ private fun FormTextField(
     keyboardOptions: KeyboardOptions = KeyboardOptions.Default
 ) {
     Column(modifier = modifier) {
-        Text(text = label, color = TextMuted, fontSize = 10.sp, fontWeight = FontWeight.Bold)
-        Spacer(modifier = Modifier.height(4.dp))
+        Text(text = label, color = InkBlack, fontSize = 10.sp, fontWeight = FontWeight.Black)
+        Spacer(modifier = Modifier.height(2.dp))
         OutlinedTextField(
             value = value,
             onValueChange = onValueChange,
             isError = isError,
-            placeholder = { Text(placeholder, color = TextMuted, fontSize = 12.sp) },
+            placeholder = { Text(placeholder, color = InkMuted, fontSize = 11.sp, fontFamily = FontFamily.Monospace) },
             singleLine = true,
             keyboardOptions = keyboardOptions,
             colors = OutlinedTextFieldDefaults.colors(
-                focusedContainerColor = DarkBackground,
-                unfocusedContainerColor = DarkBackground,
-                focusedBorderColor = NeonCyan,
-                unfocusedBorderColor = CardBorder,
-                errorBorderColor = WarningCoral,
-                focusedTextColor = TextPrimary,
-                unfocusedTextColor = TextPrimary
+                focusedContainerColor = PaperSurface,
+                unfocusedContainerColor = PaperSurface,
+                focusedBorderColor = SpotRed,
+                unfocusedBorderColor = InkBlack,
+                errorBorderColor = SpotRed,
+                focusedTextColor = InkBlack,
+                unfocusedTextColor = InkBlack
             ),
-            shape = RoundedCornerShape(10.dp),
-            modifier = Modifier.fillMaxWidth()
+            shape = RoundedCornerShape(0.dp),
+            modifier = Modifier
+                .fillMaxWidth()
+                .border(MangaTokens.ContourMedium, if (isError) SpotRed else InkBlack, RoundedCornerShape(0.dp))
         )
 
         if (isError && errorMsg != null) {
             Spacer(modifier = Modifier.height(2.dp))
             Row(verticalAlignment = Alignment.CenterVertically) {
-                Icon(Icons.Default.Warning, contentDescription = "Error", tint = WarningCoral, modifier = Modifier.size(12.dp))
+                Icon(Icons.Default.Warning, contentDescription = "Error", tint = SpotRed, modifier = Modifier.size(12.dp))
                 Spacer(modifier = Modifier.width(4.dp))
-                Text(text = errorMsg, color = WarningCoral, fontSize = 10.sp)
+                Text(text = errorMsg, color = SpotRed, fontSize = 9.sp, fontWeight = FontWeight.Bold)
             }
         } else if (explanation != null) {
             SettingExplanation(explanation)
